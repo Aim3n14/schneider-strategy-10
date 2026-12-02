@@ -1,0 +1,191 @@
+  /* ---------------- shared small pieces ---------------- */
+  const G = v => `<b style="color:var(--se);font-weight:600">${v}</b>`;
+  const C = v => `<b style="color:var(--copper);font-weight:600">${v}</b>`;
+  const owner = w => `<span class="chip ${w === 'Company' ? 'gs' : 'n'}" style="font-size:13px;padding:5px 9px;margin-left:10px;vertical-align:1px">${w}</span>`;
+  const pc = (c, k = 'gs') => `<span class="chip ${k}" style="font-size:14px;padding:5px 10px">${c}</span>`;
+
+  /* ---------------- slide 3: an industry that creates value, and the best return in it ---------------- */
+  { const p = pans[2], Z = 470, U = 18, X = v => Z + v * U;
+    const IND = [['Software', 20.0], ['Machinery', 16.7], ['Engineering', 16.6], ['Building materials', 12.4], ['Electrical equipment', 6.6, 'se'],
+      ['Total market', 2.0, 'ref'], ['Utility', 1.6], ['Power', -1.0], ['Green & renewable energy', -2.6]];
+    [0, 5, 10, 15, 20].forEach(v => { el('gl fd', `left:${X(v)}px;top:526px;height:380px;${v === 0 ? 'background:rgba(255,255,255,.35)' : ''}`, '', p, 600);
+      el('t ax fd', `left:${X(v)}px;top:918px;transform:translateX(-50%)`, v ? '+' + v : '0', p, 600); });
+    el('t ax fd', `left:${Z - 14}px;top:950px;transform:translateX(-100%)`, '← destroys value', p, 700);
+    el('t ax fd', `left:${Z + 14}px;top:950px`, 'creates value →', p, 700);
+    IND.forEach(([n, v, k], i) => { const y = 548 + i * 42, neg = v < 0, hot = k === 'se';
+      el('t a', `left:110px;width:${Z - 70 - 110}px;text-align:right;top:${y - 11}px;font:${hot ? 600 : 400} 20px/1 var(--f);color:${hot ? 'var(--se)' : k === 'ref' ? 'var(--white)' : 'var(--mid)'}`, n.replace('&', '&amp;'), p, 650 + i * 50);
+      el('ib gx' + (neg ? ' neg' : '') + (hot ? ' se' : k === 'ref' ? ' ref' : ''), `left:${neg ? X(v) : Z}px;top:${y}px;width:${Math.abs(v) * U}px`, '', p, 1000 + i * 100);
+      el('t vl fd', `top:${y - 10}px;left:${(neg ? Z : X(v)) + 12}px;${neg ? 'color:var(--copper)' : ''};${hot ? 'color:var(--se);font-weight:600' : ''}`,
+        (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1), p, 1600 + i * 100); });
+
+    /* right: ROIC = margin × turnover, three peers */
+    const R0 = 1214, RU = 26;
+    el('t ax fd', 'left:1008px;top:532px', 'margin × capital turnover', p, 700);
+    el('t ax fd', `left:${R0}px;top:532px`, 'return on invested capital', p, 700);
+    [['Schneider', 12.8, 1.28, 16.4, 1], ['Rockwell', 10.5, 1.30, 13.7, 0], ['Legrand', 14.1, 0.82, 11.6, 0]].forEach(([n, m, t, r, hot], i) => { const y = 600 + i * 64, tt = 900 + i * 260;
+      el('t a', `left:1008px;top:${y - 22}px;font:${hot ? 600 : 500} 22px/1 var(--f);color:${hot ? 'var(--se)' : 'var(--white)'}`, n + `<span style="display:block;margin-top:6px;font:400 16px/1 var(--f);color:var(--grey)">${m.toFixed(1)}% × ${t.toFixed(2)}×</span>`, p, tt);
+      el('ib gx' + (hot ? ' se' : ''), `left:${R0}px;top:${y}px;width:${r * RU}px;height:24px;margin-top:-12px`, '', p, tt + 150);
+      el('t fd', `left:${R0 + r * RU + 14}px;top:${y - 16}px;font:600 ${hot ? 34 : 26}px/1 var(--f);letter-spacing:-.03em;color:${hot ? 'var(--se)' : 'var(--mid)'}`, r.toFixed(1) + '%', p, tt + 600); });
+    el('hr fd', 'left:1008px;width:788px;top:770px', '', p, 1900);
+    [['Connected systems', 'One platform: EcoStruxure links hardware and software'], ['Switching costs', 'Replacing one piece means re-engineering the rest'], ['Repeat sales', 'The installed base keeps buying upgrades and services']]
+      .forEach(([h, d], i) => { const x = 1008 + i * 263, t = 2100 + i * 280;
+        el('chev fd' + (i === 2 ? ' on' : ''), `left:${x}px;top:796px;width:262px;font-size:15px;letter-spacing:.08em;padding-left:26px`, h, p, t);
+        el('t a', `left:${x + 4}px;top:866px;width:236px;white-space:normal;font:400 18px/1.36 var(--f);color:var(--mid)`, d, p, t + 120); }); }
+
+  /* ---------------- slide 4: field of play + vision, mission, level of ambition ---------------- */
+  { const p = pans[3], X0 = 350, CW = 278, Y0 = 556, CH = 128;
+    const MM = [[['More data-centre sales', '30% of orders', 'g'], ['Liquid cooling', 'Motivair', 'g'], ['Industrial AI software', 'Cognite, $3.1bn', 'b']],
+      [['Equip AI factories', 'designs with NVIDIA', 'g'], ['Grid software', 'AiDASH, $350m', 'b'], ['AI model for energy', 'first model, CMD 2025', 'o']],
+      [['Home EV chargers', 'EVlink, Wiser', 'o'], ['Home batteries', 'eStar JV', 'o'], ['Not pursued', '€1–1.5bn to divest', 'n']]];
+    const MROW = [['Current customers', 'data centres, buildings, industry'], ['Adjacent customers', 'AI factories, power utilities'], ['New customers', 'European homes']];
+    ['Current offers', 'Related offers', 'New offers'].forEach((h, j) => el('t ax fd', `left:${X0 + j * CW + 4}px;top:526px`, h, p, 600));
+    MROW.forEach(([h, d], i) => el('t a', `left:124px;top:${Y0 + i * CH + 22}px;width:206px;white-space:normal;font:500 20px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;margin-top:6px;font:400 16px/1.25 var(--f);color:var(--grey)">${d}</span>`, p, 650 + i * 80));
+    MM.forEach((row, i) => row.forEach(([t, d, s], j) => el('mc a ' + s, `left:${X0 + j * CW}px;top:${Y0 + i * CH}px;width:${CW - 12}px;height:${CH - 12}px`, `<b>${t}</b><span>${d}</span>`, p, 900 + (i + j) * 220)));
+    el('t sm fd', 'left:124px;top:950px;display:flex;align-items:center;gap:34px',
+      [['g', 'Growing today'], ['b', 'Acquisition-led expansion'], ['', 'Option'], ['n', 'Outside scope']].map(([s, l]) => `<span style="display:flex;align-items:center;gap:10px"><i class="mcs ${s}" style="${s === 'n' ? 'border-style:dashed' : ''}"></i>${l}</span>`).join(''), p, 2200);
+    const box = $$('.box', p)[1];
+    el('t fd', 'left:28px;top:304px;font:600 15px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--se)', 'Level of ambition · 2030', box, 2900);
+    [['Organic growth', '+8.9%', '+7–10% a year'], ['Adj. EBITA margin', '18.7%', '≈21.2%'], ['Software &amp; services share', '19% (~€7.6bn)', '~25%'], ['ROCE', '15.1%', '15–20%', 'long term']]
+      .forEach(([n, a, b, note], i) => { const y = 346 + i * 48, t = 3000 + i * 140;
+        if (i) el('hr fd', `left:28px;right:28px;top:${y - 14}px;background:rgba(255,255,255,.06)`, '', box, t);
+        el('t a', `left:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--mid)`, n, box, t);
+        el('t a', `right:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, `${a} <span style="color:var(--dim)">→</span> ${G(b)}` + (note ? ` <span style="font-size:15px;color:var(--dim)">${note}</span>` : ''), box, t + 60); }); }
+
+  /* ---------------- slide 5: PESTEL and five forces, weights from the group ---------------- */
+  { const p = pans[4];
+    const PE = [['Political', 15, 'Electrification incentives, permit delays and trade rules', 'Mixed'], ['Economic', 30, 'AI and grid investment, higher rates and input costs', 'Strong +'],
+      ['Social', 10, 'Smart-building demand, skilled labour shortages', 'Positive +'], ['Technology', 25, 'Liquid cooling, grid automation and AI analytics', 'Strong +'],
+      ['Environment', 10, 'SF₆ phase-out, resilience and circular design', 'Positive +'], ['Legal', 10, 'Product compliance and sustainability reporting', 'Mixed']];
+    const PO = [['Rivalry', 35, '10 main rivals, 7 of them active in data centres', 'High −'], ['Supplier power', 20, 'Raw material and tariff costs, partly offset by local production', 'Medium −'],
+      ['Buyer power', 20, 'Large buyers, but shortages limit their bargaining power', 'Medium −'], ['New entrants', 15, 'Certifications, R&amp;D and the installed base limit entry', 'Low −'],
+      ['Substitutes', 10, 'Few hardware alternatives; watch the 800V transition', 'Low −']];
+    console.assert(PE.reduce((s, r) => s + r[1], 0) === 100 && PO.reduce((s, r) => s + r[1], 0) === 100, 'each set of weights totals 100%');
+    console.assert(PE.filter(r => r[3] === 'Strong +').reduce((s, r) => s + r[1], 0) === 55, '55% of the PESTEL weight is strongly positive');
+    const EFF = { 'Strong +': ['var(--se)', 'g'], 'Positive +': ['rgba(61,205,88,.45)', 'gs'], 'Mixed': ['rgba(255,255,255,.3)', 'n'],
+      'High −': ['var(--copper)', 'o'], 'Medium −': ['rgba(201,138,75,.55)', 'o'], 'Low −': ['rgba(255,255,255,.26)', 'n'] };
+    [[PE, 96, 'pestel'], [PO, 972, 'porter']].forEach(([rows, x0, k], s) => {
+      const step = k === 'pestel' ? 64 : 76, y0 = k === 'pestel' ? 548 : 556;
+      rows.forEach(([n, w, d, e], i) => { const y = y0 + i * step, t = 700 + s * 900 + i * 130, [col, chip] = EFF[e];
+        if (i) el('hr fd', `left:${x0 + 28}px;width:796px;top:${y - step / 2 + 4}px;background:rgba(255,255,255,.06)`, '', p, 600);
+        el('t a', `left:${x0 + 28}px;top:${y - 18}px;font:500 21px/1 var(--f);color:var(--white)`, n, p, t);
+        el('t fd', `left:${x0 + 28}px;top:${y + 10}px;width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 16px/1.2 var(--f);color:var(--grey)`, d, p, t + 80);
+        el('ib gx', `left:${x0 + 236}px;top:${y - 8}px;width:${w * 9}px;height:14px;margin-top:-7px;background:${col}`, '', p, t + 120);
+        el('t vl fd', `left:${x0 + 236 + w * 9 + 12}px;top:${y - 18}px`, w + '%', p, t + 400);
+        el('t fd', `left:${x0 + 824}px;top:${y - 22}px;transform:translateX(-100%)`, `<span class="chip ${chip}" style="font-size:15px;padding:6px 11px">${e}</span>`, p, t + 300); }); });
+    el('hr fd', 'left:124px;width:796px;top:928px', '', p, 2800);
+    el('t a', 'left:124px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${G('55%')} of the weight is strongly positive (economic and technology), but rising costs can absorb pricing gains.`, p, 2900);
+    el('hr fd', 'left:1000px;width:796px;top:928px', '', p, 2800);
+    el('t a', 'left:1000px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${C('35%')} on rivalry, the biggest pressure: 10 main rivals, 7 of them in data centres, Schneider’s #1 market.`, p, 3100); }
+
+  /* ---------------- slide 6: five scenarios ---------------- */
+  { const p = pans[5];
+    const HL = [['30%', 'AI factories adopt 800V power', 'of orders already come from data centres: exposure, not probability', 1], ['15%', 'Transformer shortages persist', 'US transformer shortfall in 2026', 1],
+      ['−6%', 'Data-centre construction slows', 'North American capacity under construction, H2 2025', 0], ['−€179m', 'Tariffs outpace price increases', '2025 net price effect on profit', 0],
+      ['4×', 'Low-cost Chinese automation expands', 'US imports from China since 2023', 0]];
+    console.assert(HL.filter(h => h[3]).length === 2, 'two scenarios lift volume, three put pricing at risk');
+    HL.forEach(([n, h, d, up], i) => { const y = 566 + i * 88, t = 700 + i * 300, c = up ? 'var(--se)' : 'var(--copper)';
+      if (i) el('hr fd', `left:124px;width:1672px;top:${y - 44}px`, '', p, 600);
+      el('fd', `position:absolute;left:112px;top:${y - 30}px;width:4px;height:60px;border-radius:2px;background:${c}`, '', p, t);
+      el('t ax a', `left:140px;top:${y - 9}px`, '0' + (i + 1), p, t);
+      el('t big a', `left:204px;top:${y - 23}px;color:${c}`, n, p, t + 80);
+      el('t a', `left:520px;top:${y - 27}px;font:500 25px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;font:400 18px/1.3 var(--f);color:var(--grey)">${d}</span>`, p, t + 160);
+      el('t ry', `left:1796px;top:${y - 11}px;transform:translateX(-100%);--d:${up ? 22 : -22}px;font:600 18px/1 var(--f);letter-spacing:.08em;color:${c}`, up ? 'OPPORTUNITY · VOLUME ↑' : 'THREAT · PRICING ↓', p, t + 360); }); }
+
+  /* ---------------- slide 7: value chain, capabilities, relevance vs strength ---------------- */
+  { const p = pans[6], W = 331, Gp = 18;
+    const VC = [['Outbound logistics', 3, '#1', 'Gartner supply chain, 4 years'], ['Marketing &amp; sales', 3, '~1M', 'partners sell and install it'], ['Operations', 2, '160+', 'factories, productivity rising'],
+      ['Inbound logistics', 2, '90%', 'made in the region where sold'], ['Service', 0, '~16%', 'of the installed base serviced']];
+    const LVL = ['Behind', 'At par', 'Ahead', 'Clear lead'];
+    VC.forEach(([a, v, num, txt], i) => { const x = 96 + i * (W + Gp), t = 450 + i * 200, hot = v === 3, bad = v === 0;
+      el('chev fd' + (hot ? ' on' : bad ? ' bad' : ''), `left:${x}px;top:456px;width:${W + 14}px;font-size:16px;letter-spacing:.1em;padding-left:30px`, a, p, t);
+      const c = kc(p, x, 518, W, 168, t + 100, hot ? 'hl' : '');
+      tx(c, 'left:22px;top:20px', `<span class="chip ${hot ? 'g' : bad ? 'o' : 'n'}" style="font-size:14px;padding:6px 11px">${LVL[v]}</span>`, t + 200, 'fd');
+      tx(c, `left:22px;top:66px;font:600 44px/1 var(--f);letter-spacing:-.035em;color:${bad ? 'var(--copper)' : hot ? 'var(--se)' : 'var(--white)'}`, num, t + 300);
+      tx(c, 'left:22px;top:122px;width:290px;white-space:normal;font:400 17px/1.3 var(--f);color:var(--mid)', txt, t + 350, 'a'); });
+
+    /* bottom left: four capabilities, built from the S L O P T M levers */
+    const LEV = [['S', 'Suppliers'], ['L', 'Location'], ['O', 'Organisation'], ['P', 'People'], ['T', 'Technology'], ['M', 'Mgmt systems']];
+    const CAP = [['Connected systems', 'SPT'], ['Resilient regional supply chain', 'SLM'], ['Reach through ~1M partners', 'LOP'], ['Lifecycle services', 'LPT']];
+    const cl = kc(p, 96, 712, 852, 292, 1600); kh(cl, 'Four capabilities', 'operating-model levers');
+    CAP.forEach(([n, l], i) => { const y = 64 + i * 46, t = 1750 + i * 150;
+      tx(cl, `left:24px;top:${y}px;font:500 20px/1.2 var(--f)`, n, t, 'a');
+      LEV.forEach(([k], j) => { const on = l.includes(k);
+        tx(cl, `left:${560 + j * 44}px;top:${y - 3}px;width:34px;height:30px;border-radius:7px;text-align:center;font:600 16px/30px var(--f);${on ? 'background:rgba(61,205,88,.2);color:#7FE394' : 'background:rgba(255,255,255,.04);color:var(--dim)'}`, k, t + 80 + j * 30, 'fd'); }); });
+    tx(cl, 'left:24px;top:252px;width:804px;white-space:normal;font:400 15px/1.3 var(--f);color:var(--dim)', LEV.map(([k, n]) => `<b style="color:var(--grey);font-weight:600">${k}</b> ${n}`).join(' · '), 2500, 'fd');
+
+    /* bottom right: relevance vs strength, the two gaps in copper */
+    const RS = [['Installed base', 10, 9], ['Partner network', 9, 9], ['Lifecycle services', 9, 4], ['Pricing discipline', 7, 3]];
+    const cr = kc(p, 972, 712, 852, 292, 1700); kh(cr, 'Relevance vs strength', '○ relevance &nbsp;● strength, 0–10');
+    const SX = v => 300 + v * 44;
+    [0, 5, 10].forEach(v => { tx(cr, `left:${SX(v)}px;top:62px;width:1px;height:178px;background:${v ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.25)'}`, '', 1800, 'fd');
+      tx(cr, `left:${SX(v)}px;top:250px;transform:translateX(-50%)`, String(v), 1800, 'ax fd'); });
+    RS.forEach(([n, r, s], i) => { const y = 84 + i * 46, gap = r - s >= 4, col = gap ? 'var(--copper)' : 'var(--se)', t = 2000 + i * 220;
+      tx(cr, `left:24px;top:${y - 11}px;font:500 19px/1.2 var(--f);color:${gap ? 'var(--copper)' : 'var(--white)'}`, n, t, 'a');
+      tx(cr, `left:${SX(s)}px;top:${y - 1}px;width:${(r - s) * 44}px;height:2px;background:${col};opacity:.7`, '', t + 150, 'gx');
+      tx(cr, `left:${SX(r) - 8}px;top:${y - 8}px;width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px solid ${col};background:#0e1311`, '', t + 300, 'fd');
+      tx(cr, `left:${SX(s) - 8}px;top:${y - 8}px;width:16px;height:16px;border-radius:50%;background:${col}`, '', t + 300, 'fd');
+      tx(cr, `left:${SX(10) + 24}px;top:${y - 10}px;font:500 18px/1 var(--f);color:${col}`, `${r} · ${s}`, t + 400, 'fd'); }); }
+
+  /* ---------------- slide 8: three horizons, three strategic and five enabling priorities ---------------- */
+  { const p = pans[7], s = svgIn(p), K2 = .62, sy = d => d.replace(/(\d+),(\d+)/g, (m, x, y) => x + ',' + Math.round(396 + (y - 396) * K2));
+    const HZ = ['Extend and defend the core', 'Build and scale emerging businesses', 'Create options for future growth'], COLX = [96, 680, 1264], COLW = 560;
+    mk('path', { d: sy('M120,396 L120,604 L1824,604'), fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 1.5, class: 'fd', 'data-t': 300 }, s);
+    tx(p, 'left:1824px;top:533px;transform:translateX(-100%);font:400 15px/1 var(--f);color:var(--dim)', 'Time →', 350, 'fd');
+    tx(p, 'left:100px;top:462px;transform:translate(-50%,-50%) rotate(-90deg);font:400 15px/1 var(--f);color:var(--dim)', 'Value', 350, 'fd');
+    [['', 'M120,584 C260,480 470,456 780,460', '#F4F6F5'], ['M120,596 C300,628 520,622 660,548', 'M660,548 C780,470 1020,440 1300,444', '#3DCD58'], ['M120,592 C520,640 960,636 1200,540', 'M1200,540 C1360,470 1580,432 1824,428', '#C98A4B']]
+      .forEach(([dash, line, col], i) => { const t = 500 + i * 400;
+        if (dash) mk('path', { d: sy(dash), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '7 7', opacity: .7, class: 'fd', 'data-t': t }, s);
+        mk('path', { class: 'dw', d: sy(line), pathLength: 100, fill: 'none', stroke: col, 'stroke-width': 3.5, 'data-t': t + 150 }, s);
+        tx(p, `left:${[150, 700, 1290][i]}px;top:396px;font:400 17px/1 var(--f);color:var(--grey)`, `<b style="font-weight:600;color:${col}">Horizon ${i + 1}</b> · ${HZ[i]}`, t, 'fd'); });
+    [['SP1', 'Grow integrated solutions while protecting margins', `net price ${G('−€179m → ≥ 0')} by 2028`, 'Group'],
+      ['SP2', 'Scale energy-efficiency and circular upgrade services', `software &amp; services ${G('19% → ~25%')} by 2030`, 'Company'],
+      ['SP3', 'Develop smart-energy services for underserved communities', `pilot communities ${G('0 → 2')} by 2028`, 'Group']]
+      .forEach(([k, n, kr, w], i) => { const t = 1600 + i * 200, c = kc(p, COLX[i], 566, COLW, 146, t); kh(c, `${k} · Horizon ${i + 1}`, 'strategic priority');
+        tx(c, 'left:24px;top:50px;width:512px;white-space:normal;font:500 21px/1.2 var(--f)', n, t + 50);
+        tx(c, 'left:24px;top:108px;font:400 17px/1.2 var(--f);color:var(--mid)', kr + owner(w), t + 150, 'fd'); });
+    const LV = 'SLOPTM';
+    [['E1', 'Lifecycle services', 'LPT', `installed base serviced ${G('~16% → 30%')} by 2030`, 'Group'],
+      ['E2', 'One connected software and data platform', 'SPT', `AiDASH and Cognite integrated ${G('0 of 2 → 2 of 2')} by 2028`, 'Group'],
+      ['E3', 'Resilient regional supply chain', 'SLM', `new contracts with cost pass-through ${G('→ 100%')} by 2027`, 'Group'],
+      ['E4', 'Partner-led reach and local delivery', 'LOP', `partners certified for services ${G('×2 vs 2027')} by 2030`, 'Group'],
+      ['E5', 'Skills for the electrification workforce', 'PM', `employees upskilled each year ${G('31% → 100%')} by 2030`, 'Company', 1]]
+      .forEach(([k, n, l, kr, w, add], j) => { const t = 2300 + j * 200, c = kc(p, 96, 724 + j * 56, 1728, 50, t, add ? 'hl' : '');
+        tx(c, 'left:20px;top:15px;font:500 19px/1 var(--f)', `<span style="color:var(--se);margin-right:12px">${k}</span>${n}` + (add ? '<span class="nw">added</span>' : ''), t);
+        tx(c, 'left:620px;top:10px;display:flex;gap:5px', [...LV].map(x => `<span style="display:inline-block;width:26px;height:28px;border-radius:6px;text-align:center;font:600 14px/28px var(--f);${l.includes(x) ? 'background:rgba(61,205,88,.2);color:#7FE394' : 'background:rgba(255,255,255,.04);color:var(--dim)'}">${x}</span>`).join(''), t + 100, 'fd');
+        tx(c, 'right:20px;top:11px;font:400 17px/1.2 var(--f);color:var(--mid)', kr + owner(w), t + 150, 'fd'); }); }
+
+  /* ---------------- slide 9: the review, decision by decision ---------------- */
+  { const p = pans[8];
+    const DEC = [['3', 'Retained', ['SP3', 'E2', 'E4'], 'They already drive their targets: keep them as they are.', 'var(--white)', 'n'],
+      ['4', 'Modified', ['SP1', 'SP2', 'E1', 'E3'], 'Key results sharpened, overlaps between priorities removed.', 'var(--se)', 'gs'],
+      ['0', 'Removed', [], 'Every H1 and H2 priority moves at least one 2030 target.', 'var(--dim)', 'n'],
+      ['1', 'Added', ['E5'], 'Nobody owned learning and growth: skills get their own priority.', 'var(--se)', 'g']];
+    console.assert(DEC.reduce((s, d) => s + d[2].length, 0) === 8 && DEC.every(d => +d[0] === d[2].length), 'eight priorities, one decision each');
+    DEC.forEach(([n, h, cs, why, col, k], i) => { const y = 540 + i * 112, t = 700 + i * 300;
+      if (i) el('hr fd', `left:124px;width:944px;top:${y - 22}px`, '', p, 600);
+      el('t a', `left:124px;top:${y - 4}px;font:600 64px/1 var(--f);letter-spacing:-.04em;color:${col}`, n, p, t);
+      el('t a', `left:214px;top:${y}px;font:500 25px/1 var(--f);color:var(--white)`, h, p, t + 80);
+      el('t a', `left:214px;top:${y + 38}px;font:400 18px/1.3 var(--f);color:var(--grey)`, why, p, t + 160);
+      el('t fd', `left:1068px;top:${y - 2}px;transform:translateX(-100%);display:flex;gap:6px`, cs.length ? cs.map(c => pc(c, k)).join('') : '<span style="font:400 18px/1 var(--f);color:var(--dim)">none</span>', p, t + 240); });
+    [['Adj. EBITA margin', '18.7% → ≈21.2%', ['SP1', 'E3'], 'protect pricing and pass costs through'],
+      ['Software &amp; services share', '19% → ~25%', ['SP2', 'E1', 'E2'], 'service the installed base on one platform'],
+      ['Young people trained', '1.4M → 3M', ['E5'], 'and employees upskilled each year 31% → 100%']]
+      .forEach(([h, v, cs, d], i) => { const y = 536 + i * 150, t = 2000 + i * 300;
+        if (i) el('hr fd', `left:1148px;width:648px;top:${y - 24}px`, '', p, 1900);
+        el('t a', `left:1148px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, h, p, t);
+        el('t a', `left:1148px;top:${y + 32}px;font:600 40px/1 var(--f);letter-spacing:-.03em;color:var(--se)`, v, p, t + 100);
+        el('t fd', `left:1796px;top:${y - 4}px;transform:translateX(-100%);display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 200);
+        el('t a', `left:1148px;top:${y + 86}px;font:400 18px/1.3 var(--f);color:var(--mid)`, d, p, t + 250); }); }
+
+  /* ---------------- slide 10: three decisions for now ---------------- */
+  { const p = pans[9];
+    [['Pricing', '01', 'Protect pricing', `net price ${G('−€179m → ≥ 0')}`, 'Pass cost increases through in every new contract and hold discounts in the channel, so volume growth turns into margin.', ['SP1', 'E3']],
+      ['Services', '02', 'Monetise the installed base', `serviced ${G('~16% → 30%')} · S&amp;S ${G('~25%')}`, 'Map and service the systems already installed, through certified partners: recurring revenue that rivals find hard to take.', ['SP2', 'E1']],
+      ['People', '03', 'Build delivery skills', `upskilled each year ${G('31% → 100%')}`, 'Train the technicians and partners who install and service the systems: the gap no priority owned before the review.', ['E5']]]
+      .forEach(([h, k, verb, m, d, cs], i) => { const x = 96 + i * 584, t = 400 + i * 400;
+        el('box a', `left:${x}px;top:456px;width:560px;height:548px`, `<div class="bh">${h}<span>${k}</span></div>`, p, t);
+        el('t a', `left:${x + 28}px;top:548px;width:504px;white-space:normal;font:600 54px/1.04 var(--f);letter-spacing:-.04em;color:${i === 1 ? 'var(--se)' : 'var(--white)'}`, verb, p, t + 200);
+        el('t a', `left:${x + 28}px;top:700px;font:400 21px/1.3 var(--f);color:var(--mid)`, m, p, t + 300);
+        el('hr fd', `left:${x + 28}px;width:504px;top:756px`, '', p, t + 350);
+        el('t a', `left:${x + 28}px;top:780px;width:504px;white-space:normal;font:400 22px/1.42 var(--f);color:var(--white)`, d, p, t + 400);
+        el('t fd', `left:${x + 28}px;top:948px;display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 500); }); }

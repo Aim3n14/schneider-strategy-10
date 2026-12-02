@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schneider Electric · Strategic Review</title>
+<style>
+/* fonts are local (media/fonts) so the deck runs offline in class */
+@font-face{font-family:'Switzer';src:url('media/fonts/Switzer-400.woff2') format('woff2');font-weight:400;font-display:block}
+@font-face{font-family:'Switzer';src:url('media/fonts/Switzer-500.woff2') format('woff2');font-weight:500;font-display:block}
+@font-face{font-family:'Switzer';src:url('media/fonts/Switzer-600.woff2') format('woff2');font-weight:600;font-display:block}
+
+:root{
+  --void:#040605; --bg:#090D0B; --panel:#0E1311; --hair:rgba(255,255,255,.1);
+  --white:#F4F6F5; --mid:#B9C2BD; --grey:#8B9690; --dim:#5F6A64;
+  --se:#3DCD58; --copper:#C98A4B;
+  --f:'Switzer','Helvetica Neue',Arial,sans-serif;
+  --ease:cubic-bezier(.22,.8,.2,1); --cam:cubic-bezier(.7,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--void);color:var(--white);font-family:var(--f);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;font-variant-numeric:tabular-nums;
+  background:radial-gradient(1700px 760px at 50% 122%, rgba(0,149,48,.22), rgba(0,149,48,0) 70%),var(--void)}
+.noanim,.noanim *{transition:none!important}
+
+/* ---------- the library: slides stand on a curved rail you can scroll; the one in the middle opens ----------
+   ring mode: transforms written once per frame from a scroll position (no CSS transition);
+   open mode (#ring.tw): CSS transitions on transform/opacity only, so the move runs on the compositor.
+   only the panels on screen are drawn (.gone = visibility hidden); the corner radius snaps, never animates */
+#ring{position:absolute;inset:0;perspective:1900px;perspective-origin:50% 46%;touch-action:none}
+.pan{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;border-radius:34px;cursor:pointer;
+  background:radial-gradient(1500px 950px at 104% 110%, rgba(0,149,48,.36), rgba(0,149,48,0) 62%),radial-gradient(1100px 720px at -6% -14%, rgba(61,205,88,.10), rgba(61,205,88,0) 60%),var(--bg)}
+.pan::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);pointer-events:none;transition:opacity .4s}
+#ring.tw .pan{transition:transform .9s var(--cam),opacity .6s ease}
+#ring.isopen .pan{border-radius:0;cursor:default;transition:transform .9s var(--cam),opacity .6s ease,border-radius 0s .86s}
+#ring.isopen .pan::after{opacity:0}
+.pan.gone{visibility:hidden}
+.pan:not(.open) .pulse{animation-play-state:paused}
+#stage.drag,#stage.drag .pan{cursor:grabbing}
+/* each slide = the page on top, its detail underneath; scrolling moves .in */
+.in{position:absolute;left:0;top:0;width:1920px;height:2160px}
+.in.back{transition:transform .9s var(--cam)}
+.pg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.det{position:absolute;left:0;top:1080px;width:1920px;height:1080px;border-top:1px solid var(--hair);
+  background:radial-gradient(1400px 900px at -4% 108%, rgba(0,149,48,.30), rgba(0,149,48,0) 62%),radial-gradient(1000px 640px at 104% -10%, rgba(61,205,88,.08), rgba(61,205,88,0) 60%),var(--bg)}
+.det .pn{position:absolute;right:96px;top:54px;font:400 19px/1.4 var(--f);color:var(--grey)}
+.det h2{position:absolute;left:96px;top:148px;width:880px;font:500 62px/1.05 var(--f);letter-spacing:-.03em;color:var(--white)}
+.det h2 i{font-style:normal;color:var(--se)}
+.cards{position:absolute;left:96px;right:96px;top:420px;bottom:84px;display:grid;gap:24px}
+.cd{position:relative;background:rgba(14,19,17,.8);border:1px solid var(--hair);border-radius:16px;padding:0 28px 20px;overflow:hidden}
+.cd h3{height:58px;display:flex;align-items:center;justify-content:space-between;font:500 20px/1 var(--f);color:var(--mid);border-bottom:1px solid var(--hair);margin-bottom:16px}
+.cd h3 span{font-weight:400;color:var(--grey);font-size:18px}
+.cd p{font:400 22px/1.45 var(--f);color:var(--grey);margin-bottom:16px}
+.cd p b{color:var(--white);font-weight:500}
+.tb2{display:grid;font:400 21px/1.2 var(--f);color:var(--grey);align-items:baseline}
+.tb2>div{padding:13px 0;border-bottom:1px solid var(--hair)}
+.tb2.tight>div{padding:7px 0}
+.tb2.roomy>div{padding:20px 0}
+.tb2 .r{text-align:right} .tb2 .w{color:var(--white)} .tb2 .g{color:var(--se);font-weight:600}
+.tb2 .hd2{font-size:16px;color:var(--dim);padding-top:0}
+.tb2 small{display:block;margin-top:3px;font-size:16px;color:var(--grey)}
+.nums{display:grid;gap:18px 28px}
+.nums b{display:block;font:600 50px/1 var(--f);letter-spacing:-.035em;color:var(--white)}
+.nums b.g{color:var(--se)} .nums b.c{color:var(--copper)}
+.nums span{display:block;margin-top:8px;font:400 20px/1.3 var(--f);color:var(--grey)}
+.hbar{display:grid;grid-template-columns:240px 1fr 76px;align-items:center;gap:14px;margin:12px 0;font:400 21px/1 var(--f);color:var(--mid)}
+.hbar i{display:block;height:14px;border-radius:3px;background:rgba(255,255,255,.4)} .hbar i.g{background:var(--se)}
+.hbar em{font-style:normal;color:var(--white);font-weight:600;text-align:right}
+.rt{display:grid;grid-template-columns:44px 1fr;padding:9px 0;border-bottom:1px solid var(--hair)}
+.rt em{font:500 18px/1.3 var(--f);font-style:normal;color:var(--se)}
+.rt b{font:500 20px/1.25 var(--f);color:var(--white)}
+.rt span{grid-column:2;font:400 17px/1.3 var(--f);color:var(--grey)}
+/* the bar that appears when the mouse moves on an open slide */
+#bar{position:absolute;left:0;right:0;bottom:30px;height:56px;opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:50}
+#bar.on{opacity:1;pointer-events:auto}
+#bar button{position:absolute;top:0;height:56px;min-width:56px;border:0;border-radius:28px;background:rgba(18,24,21,.9);color:var(--white);font:500 19px/1 var(--f);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 22px}
+#bar button:hover{background:rgba(44,58,51,.96)}
+#bar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease}
+#bar .bd{left:56px} #bar .bd.up svg{transform:rotate(180deg)} #bar .bc{right:56px;padding:0}
+#bar .pill{position:absolute;left:50%;top:0;transform:translateX(-50%);height:56px;display:flex;align-items:center;background:rgba(18,24,21,.9);border-radius:28px}
+#bar .pill button{position:static;background:none;padding:0 18px}
+#bar .pill button:hover{background:rgba(44,58,51,.96)}
+#bar .pill span{min-width:320px;text-align:center;font:500 19px/1 var(--f);color:var(--white)}
+#chrome{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease}
+#chrome.off{opacity:0}
+#chrome .tl{position:absolute;left:56px;top:44px;font:400 19px/1.4 var(--f);color:var(--white)}
+#chrome .tl span{display:block;color:var(--grey)}
+#chrome .tr{position:absolute;right:56px;top:44px;font:400 19px/1.4 var(--f);color:var(--grey);text-align:right}
+#chrome .arc{position:absolute;left:50%;top:868px;width:120px;margin-left:-60px}
+#chrome .nm{position:absolute;left:0;right:0;top:902px;text-align:center;font:500 27px/1.2 var(--f);color:var(--white)}
+#chrome .ct{position:absolute;left:0;right:0;top:944px;text-align:center;font:400 19px/1 var(--f);color:var(--grey)}
+#chrome .hint{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:400 17px/1 var(--f);color:var(--dim)}
+
+/* ---------- slide furniture ---------- */
+.meta{position:absolute;left:96px;top:54px;font:400 19px/1.4 var(--f);color:var(--white)}
+.meta span{display:block;color:var(--grey)}
+.lg{position:absolute;right:96px;top:50px;width:150px}
+h1{position:absolute;left:96px;top:148px;font:500 80px/1.03 var(--f);letter-spacing:-.03em;color:var(--white)}
+h1 i{font-style:normal;color:var(--se)}
+h1.s{font-size:68px;line-height:1.05}
+.lead{position:absolute;left:1000px;top:160px;width:820px;font:400 31px/1.36 var(--f);letter-spacing:-.01em;color:var(--mid)}
+.lead b{color:var(--white);font-weight:400}
+.box{position:absolute;background:rgba(14,19,17,.8);border:1px solid var(--hair);border-radius:16px}
+.box .bh{position:absolute;left:28px;right:28px;top:0;height:58px;display:flex;align-items:center;justify-content:space-between;font:500 20px/1 var(--f);color:var(--mid);border-bottom:1px solid var(--hair)}
+.box .bh span{font-weight:400;color:var(--grey);font-size:18px}
+.src{position:absolute;left:96px;right:96px;bottom:22px;display:flex;justify-content:space-between;gap:48px;font:400 15px/1.4 var(--f);color:var(--dim)}
+.a{transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.a.h{opacity:0;transform:translateY(14px)}
+/* build states used by the chart slides: grow, fade, draw, move, rise */
+.gx{transform-origin:left center;transition:transform 1.1s var(--ease)} .gx.neg{transform-origin:right center} .gx.h{transform:scaleX(0)}
+.fd{transition:opacity .6s ease} .fd.h{opacity:0}
+.dw{stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset 1.5s var(--ease)} .dw.h{stroke-dashoffset:100}
+.mv{transition:transform 1.2s var(--ease),opacity .35s ease} .mv.h{transform:translateX(var(--d));opacity:0}
+.ry{transition:transform 1.1s var(--cam),opacity .35s ease} .ry.h{transform:translateY(var(--d));opacity:0}
+.t{position:absolute;white-space:nowrap}
+svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+
+/* ---------- cover ---------- */
+#p0 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#p0 .vig{position:absolute;inset:0;background:radial-gradient(1100px 520px at 50% 30%, rgba(4,8,6,.1), rgba(4,8,6,.78) 70%),linear-gradient(180deg, rgba(4,8,6,.55) 0%, rgba(4,8,6,0) 35%, rgba(4,8,6,0) 60%, rgba(4,8,6,.88) 100%)}
+#p0 .cl{position:absolute;left:50%;top:330px;width:640px;transform:translate(-50%,-50%)}
+#p0 .cl img{width:100%;display:block}
+#p0 .cl .wipe{clip-path:inset(0 0 0 0);transition:clip-path 1.6s var(--ease)}
+#p0 .cl.h .wipe{clip-path:inset(0 100% 0 0)}
+
+/* ---------- slide 2 ---------- */
+.kp{position:absolute;left:0;right:0;top:58px;bottom:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.kp .c{position:relative;padding:28px 28px 0;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.kp .c:nth-child(2n){border-right:0} .kp .c:nth-child(n+3){border-bottom:0}
+.kp .n{font:600 62px/1 var(--f);letter-spacing:-.035em;color:var(--white)}
+.kp .l{margin-top:14px;font:500 22px/1.2 var(--f);color:var(--white)}
+.kp .s{margin-top:3px;font:400 19px/1.3 var(--f);color:var(--grey)}
+.kp .bar{position:absolute;left:28px;right:28px;bottom:54px;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.kp .fill{position:absolute;left:0;top:0;height:5px;border-radius:3px;background:var(--se);width:var(--v);transform-origin:left center;transition:transform 1.4s var(--ease)}
+.kp .c.h .fill{transform:scaleX(0)}
+.kp .band{position:absolute;top:-4px;height:13px;border-radius:3px;background:rgba(61,205,88,.2);border:1px solid rgba(61,205,88,.55);left:var(--lo);width:calc(var(--hi) - var(--lo))}
+.kp .mw{position:absolute;inset:0;transition:transform 1.4s var(--ease)}
+.kp .c.h .mw{transform:translateX(calc(-1 * var(--v)))}
+.kp .mark{position:absolute;top:-6px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--white);border:4px solid var(--se);left:var(--v)}
+.kp .tick{position:absolute;top:-8px;width:0;height:21px;border-left:2px dashed rgba(255,255,255,.75);left:var(--t)}
+.kp .tick.solid{border-left-style:solid}
+.kp .cap{position:absolute;left:28px;right:28px;bottom:20px;text-align:right;font:400 18px/1 var(--f);color:var(--grey)}
+.cable{fill:none;stroke:var(--copper);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;opacity:.85;transition:stroke-dashoffset 1.1s var(--ease)}
+.row.h .cable{stroke-dashoffset:100}
+.pulse{fill:none;stroke:var(--se);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:6 94;stroke-dashoffset:100;opacity:0;transition:opacity .6s}
+.row.live .pulse{opacity:.95;animation:flow 2.6s linear infinite}
+.row.hot .cable{stroke:var(--se);opacity:1;stroke-width:4}
+.row.hot .pulse{stroke:#d9ffe0;stroke-width:4;stroke-dasharray:9 41;animation-duration:1.7s}
+@keyframes flow{to{stroke-dashoffset:0}}
+.term{fill:var(--panel);stroke:var(--copper);stroke-width:2.5}
+.row.hot .term{fill:var(--se);stroke:var(--se)}
+.lbl{font:500 22px var(--f);fill:var(--white)}
+.row.hot .lbl{fill:var(--se)}
+.brd{font:400 17px var(--f);fill:var(--grey)}
+.term,.lbl,.brd{transition:opacity .6s ease .4s}
+.row.h .term,.row.h .lbl,.row.h .brd{opacity:0;transition-delay:0s}
+.dcn{position:absolute;left:1582px;top:556px;font:600 80px/1 var(--f);letter-spacing:-.04em;color:var(--white)}
+.dct{position:absolute;left:1582px;top:854px;width:226px;font:400 19px/1.32 var(--f);color:var(--grey)}
+.dct b{color:var(--white);font-weight:400}
+
+/* ---------- slide 3 ---------- */
+#p2 h1{font-size:72px}
+#p2 .lead{left:1040px;width:780px;top:156px}
+.mx .band{position:absolute;left:554px;top:438px;width:108px;height:564px;border-radius:10px;background:rgba(61,205,88,.1);border:1px solid rgba(61,205,88,.4)}
+.mx .ch{position:absolute;top:446px;width:108px;margin-left:-54px;text-align:center;font:400 18px/1.2 var(--f);color:var(--grey)}
+.mx .ch.hot{color:var(--white);font-weight:500}
+.mx .rn{position:absolute;left:124px;font:400 22px/1 var(--f);color:var(--white);white-space:nowrap}
+.mx .rn.se{font-weight:600}
+.mx .hl{position:absolute;left:124px;width:1164px;height:1px;background:var(--hair)}
+.mx .cnt{position:absolute;left:1214px;font:500 22px/1 var(--f);color:var(--white);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.mx .cnt i,.mx .key i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--white);margin-right:8px}
+.mx .cnt i.p,.mx .key i.p{background:none;border:3px solid var(--copper)}
+.mx .cnt i.s{background:var(--se)}
+.mx .key{position:absolute;left:124px;font:400 18px/1 var(--f);color:var(--grey);display:flex;align-items:center;gap:4px}
+.mx .tot{position:absolute;top:934px;width:108px;margin-left:-54px;text-align:center;font:600 34px/1 var(--f);letter-spacing:-.02em;color:var(--white)}
+.mx .totl{position:absolute;left:124px;top:936px;font:500 21px/1.2 var(--f);color:var(--white)}
+.mx .totl span{display:block;font-weight:400;font-size:18px;color:var(--grey)}
+.mx .tb{position:absolute;top:980px;width:76px;margin-left:-38px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.mx .tb b{display:block;height:100%;width:var(--v);background:var(--white);border-radius:3px;transform-origin:left center;transition:transform 1.1s var(--ease)}
+.mx .tb.hot b{background:var(--se)}
+.mx .tb.h b{transform:scaleX(0)}
+.tk{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;grid-template-rows:1fr 1fr 1fr}
+.tk div{padding:26px 28px 0;border-bottom:1px solid var(--hair)}
+.tk div:last-child{border-bottom:0}
+.tk b{display:block;font:600 48px/1 var(--f);letter-spacing:-.035em;color:var(--white)}
+.tk p{margin-top:10px;font:400 20px/1.36 var(--f);color:var(--grey)}
+
+/* ---------- dots: html, so the browser moves them on the GPU ---------- */
+.dl{position:absolute;inset:0;pointer-events:none}
+.dt{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;transition:transform 1.15s var(--cam),opacity .5s ease}
+.dt i{display:block;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.2);border:0 solid var(--copper);transform:scale(.75);
+  transition:transform .5s ease,background-color .5s ease}
+.dt.lit i{background:var(--se)}
+.dt.wh i{background:var(--white)}
+.dt.lo i{background:rgba(255,255,255,.3)}
+.dt.core i{background:var(--white);transform:scale(1)}
+.dt.se i{background:var(--se);transform:scale(1)}
+.dt.partial i{background:transparent;border-width:3.8px;transform:scale(.85)}
+.dt.none i{background:rgba(255,255,255,.22);transform:scale(.225)}
+
+/* ---------- shared chart text ---------- */
+.ax{font:400 17px/1 var(--f);color:var(--dim)}
+.vl{font:500 20px/1 var(--f);color:var(--mid)}
+.gl{position:absolute;width:1px;background:var(--hair)}
+.hr{position:absolute;height:1px;background:var(--hair)}
+.sm{font:400 18px/1.35 var(--f);color:var(--grey)}
+.nm2{font:500 22px/1.2 var(--f);color:var(--white)}
+.big{font:600 46px/1 var(--f);letter-spacing:-.035em;color:var(--white)}
+
+/* slide 4 */
+.ib{position:absolute;height:20px;margin-top:-10px;border-radius:3px;background:rgba(255,255,255,.26)}
+.ib.se{background:var(--se)} .ib.ref{background:none;border:1.5px dashed rgba(255,255,255,.7)} .ib.neg{background:rgba(201,138,75,.75)}
+.eq{position:absolute;display:flex;gap:26px;align-items:flex-end}
+.eq div{font:600 46px/1 var(--f);letter-spacing:-.035em}
+.eq span{display:block;margin-top:10px;font:400 17px/1.2 var(--f);color:var(--grey);letter-spacing:0}
+.why{position:absolute;padding:18px 0 0;border-top:1px solid var(--hair);font:400 21px/1.36 var(--f);color:var(--mid)}
+/* slide 5 */
+.pt{position:absolute;width:0;height:0}
+.pt i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--white);box-shadow:0 0 0 6px rgba(255,255,255,.08)}
+.pt.se i{background:var(--se);box-shadow:0 0 0 8px rgba(61,205,88,.18)}
+.pt b{position:absolute;left:18px;top:-58px;font:600 23px/1.1 var(--f);white-space:nowrap}
+.pt.se b{color:var(--se)}
+.pt span{position:absolute;left:18px;top:-32px;font:400 18px/1.2 var(--f);color:var(--grey);white-space:nowrap}
+.tbl{position:absolute;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;row-gap:0}
+.tbl div{padding:16px 0;border-bottom:1px solid var(--hair);font:400 22px/1 var(--f);color:var(--grey);text-align:right}
+.tbl div:nth-child(4n+1){text-align:left;color:var(--white)}
+.tbl .hd{font-size:17px;color:var(--dim)!important;padding-top:4px}
+.tbl .w{color:var(--white);font-weight:500} .tbl .g{color:var(--se);font-weight:600}
+/* slide 6 */
+.wc{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--grey);background:var(--panel)}
+.rc{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--white)}
+.rc.se{background:var(--se)}
+.ln{position:absolute;height:4px;margin-top:-2px;background:rgba(255,255,255,.45);border-radius:2px}
+.ln.se{background:var(--se)}
+.step{position:absolute;left:28px;right:28px;padding-top:22px}
+.step b{display:block;font:500 23px/1.25 var(--f);color:var(--white)}
+.step b em{font-style:normal;color:var(--se);margin-right:12px}
+.step p{margin-top:8px;font:400 19px/1.38 var(--f);color:var(--grey)}
+/* slide 7 */
+.q{position:absolute;left:28px;right:28px}
+.q .k{font:500 19px/1 var(--f);color:var(--se)}
+.q blockquote{margin-top:14px;font:500 27px/1.28 var(--f);letter-spacing:-.015em;color:var(--white)}
+.q p{margin-top:12px;font:400 18px/1.36 var(--f);color:var(--grey)}
+.tr2{position:absolute;height:8px;margin-top:-4px;border-radius:4px;background:rgba(255,255,255,.09)}
+.tf{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgba(255,255,255,.75)}
+.tf.se{background:var(--se)} .tf.cu{background:var(--copper)}
+/* slide 8 */
+.trk{position:absolute;height:4px;margin-top:-2px;background:rgba(255,255,255,.14);border-radius:2px}
+.bnd{position:absolute;height:18px;margin-top:-9px;border-radius:4px;background:rgba(61,205,88,.2);border:1px solid rgba(61,205,88,.6)}
+.tck{position:absolute;width:0;height:30px;margin-top:-15px;border-left:3px solid var(--se)}
+.mk{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--white);border:5px solid var(--se)}
+.arr{position:absolute;height:0;border-top:2px dashed var(--copper)}
+/* slide 9 */
+.lvl{position:absolute;display:flex;align-items:center;gap:14px;font:500 22px/1 var(--f)}
+.lvl i{display:inline-block;width:12px;height:22px;border-radius:2px;background:rgba(255,255,255,.12);margin-right:-10px}
+.lvl i.on{background:var(--white)} .lvl.hi i.on{background:var(--se)} .lvl.hi{color:var(--se)}
+.lvl em{font-style:normal;margin-left:14px}
+/* slides 11–16 */
+.mc{position:absolute;border:1px solid var(--hair);border-radius:12px;padding:18px 20px;background:rgba(255,255,255,.02)}
+.mc b{display:block;font:500 21px/1.2 var(--f);color:var(--white)} .mc span{display:block;margin-top:7px;font:400 17px/1.3 var(--f);color:var(--grey)}
+.mc.g{background:rgba(61,205,88,.16);border-color:rgba(61,205,88,.55)} .mc.g span,.mc.b span{color:var(--se)}
+.mc.b{border:1.5px dashed rgba(61,205,88,.7)} .mc.n{background:none;border-style:dashed} .mc.n b,.mc.n span{color:var(--dim)}
+.mcs{display:inline-block;width:26px;height:16px;border-radius:4px;border:1px solid var(--hair)} .mcs.g{background:rgba(61,205,88,.3);border-color:rgba(61,205,88,.7)} .mcs.b{border:1.5px dashed rgba(61,205,88,.8)}
+.tk2{position:absolute;width:0;height:12px;margin-top:-6px;border-left:2px solid rgba(255,255,255,.28)}
+.mk2{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-shadow:0 0 0 6px rgba(255,255,255,.06)}
+.cap{position:absolute;border:1px solid rgba(61,205,88,.4);border-radius:12px;background:rgba(14,19,17,.92);padding:15px 20px}
+.cap b{display:block;font:500 21px/1.2 var(--f);color:var(--white)} .cap span{display:block;margin-top:6px;font:600 16px/1 var(--f);letter-spacing:.12em;color:var(--se)}
+.vp{position:absolute;border:1px solid rgba(61,205,88,.6);border-radius:16px;background:rgba(61,205,88,.13);padding:28px}
+.vp span{display:block;font:400 18px/1 var(--f);color:var(--mid)} .vp b{display:block;margin-top:16px;font:500 32px/1.15 var(--f);letter-spacing:-.02em;color:var(--white)}
+.ln.cu{background:var(--copper)} .rc.cu{background:var(--copper)}
+.qd{position:absolute}
+
+/* ---------- the three charts taken from the Pirelli deck (value curve, value-chain cards, value network), in this deck's dark look ---------- */
+.kc{position:absolute;background:rgba(14,19,17,.82);border:1px solid var(--hair);border-radius:16px}
+.kc.hl{border-color:rgba(61,205,88,.75);box-shadow:inset 0 0 0 1px rgba(61,205,88,.75)}
+.kc.g{background:rgba(61,205,88,.14);border-color:rgba(61,205,88,.6)} .kc.d{background:rgba(4,6,5,.7)}
+.kh{position:absolute;left:24px;top:22px;right:24px;display:flex;justify-content:space-between;font:600 15px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--se)}
+.kh span{letter-spacing:0;text-transform:none;font-weight:400;color:var(--grey);font-size:16px}
+.chip{display:inline-block;padding:7px 13px;border-radius:999px;font:500 16px/1 var(--f);background:rgba(255,255,255,.1);color:var(--white);white-space:nowrap}
+.chip.g{background:var(--se);color:#06120A} .chip.n{background:rgba(255,255,255,.07);color:var(--grey)} .chip.o{background:rgba(201,138,75,.22);color:#EDB27A}
+.chev{position:absolute;height:50px;background:rgba(255,255,255,.09);color:var(--white);font:600 18px/50px var(--f);letter-spacing:.14em;text-transform:uppercase;padding-left:36px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,18px 50%)}
+.chev.on{background:var(--se);color:#06120A} .chev.bad{background:var(--copper);color:#140A02}
+.plat{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(61,205,88,.12),rgba(61,205,88,.03) 60%,rgba(61,205,88,0) 72%);border:1px solid rgba(61,205,88,.14)}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(61,205,88,.38),rgba(61,205,88,0))}
+.core{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:#0B110E;border:2px solid var(--se);box-shadow:0 0 0 10px rgba(61,205,88,.1),0 0 60px rgba(61,205,88,.35);display:flex;align-items:center;justify-content:center}
+.core img{width:76px}
+.node{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#0B110E;border:1.5px solid rgba(61,205,88,.55);display:flex;align-items:center;justify-content:center;font:600 19px/1 var(--f);color:var(--se)}
+.chip.gs{background:rgba(61,205,88,.16);color:#7FE394}
+.nw{margin-left:8px;font:600 12px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--se);vertical-align:2px}
+/* part 2: Harvey balls (0–4 quarters) */
+.hb{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;--c:var(--white);background:conic-gradient(var(--c) 0 calc(var(--v) * 25%),rgba(255,255,255,.05) 0);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.gw{transform-origin:left center;transition:transform 1.1s var(--ease),opacity .6s ease} .gw.h{transform:scaleX(0)} .gw.rt{transform-origin:right center}
+.tr{transition:stroke-dashoffset 1.5s var(--ease),opacity .35s ease,stroke .35s ease,stroke-width .35s ease}
+.tr.lit{stroke:#3DCD58;stroke-width:3.5}
+.pg .dim:not(.h){opacity:.16} .pg .kc.dim:not(.h),.pg .cr.dim:not(.h){opacity:.32}
+.hit{cursor:pointer} .cr{transition:opacity .35s ease,border-color .35s ease,box-shadow .35s ease,transform .8s var(--ease)}
+.kc.hit{transition:opacity .35s ease,border-color .35s ease,box-shadow .35s ease,transform .8s var(--ease)} .kc.hit:hover,.cr:hover{border-color:rgba(61,205,88,.6)}
+.pg .sel{border-color:var(--se)!important;box-shadow:0 0 0 1px var(--se),0 0 44px rgba(61,205,88,.22)}
+.hb.g{--c:var(--se);box-shadow:inset 0 0 0 2px rgba(61,205,88,.7)} .hb.cu{--c:var(--copper);box-shadow:inset 0 0 0 2px rgba(201,138,75,.85)}
+.hbi{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;background:conic-gradient(var(--se) 0 calc(var(--v) * 25%),rgba(255,255,255,.05) 0);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.tb2.f18{font-size:18px} .tb2.st{align-items:stretch} .tb2.f18 small{font-size:15px}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01s!important;animation:none!important}}
+/* 10-slide presentation: no detail pages, so no Detail button */
+#bar .bd{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ring">
+    <!-- 1 · cover -->
+    <section class="pan" id="p0">
+      <video src="media/s3.mp4" poster="media/s3.jpg" muted loop playsinline preload="auto"></video>
+      <div class="vig"></div>
+      <div class="cl"><div class="wipe"><img src="media/logo-white.svg" alt="Schneider Electric"></div></div>
+    </section>
+
+    <!-- 2 · who is Schneider -->
+    <section class="pan" id="p1">
+      <div class="meta">Schneider Electric<span>Who is Schneider</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1>The technology<br>behind <i>electricity</i></h1>
+      <p class="lead a">A French industrial tech group on the CAC 40. It doesn’t sell energy: <b>it sells the technology to distribute, manage and automate it.</b></p>
+
+      <div class="box a" style="left:96px;top:456px;width:640px;height:548px">
+        <div class="bh">Key figures<span>FY2025</span></div>
+        <div class="kp">
+          <div class="c" style="--v:59.3%;--lo:46.7%;--hi:66.7%"><div class="n" data-to="40.2" data-fmt="€{}bn" data-dec="1">€40.2bn</div><div class="l">Revenue</div><div class="s">+8.9% organic growth</div><div class="bar"><div class="band"></div><div class="mw"><div class="mark"></div></div></div><div class="cap">2030 target +7–10% a year</div></div>
+          <div class="c" style="--v:46.3%;--t:77.5%"><div class="n" data-to="18.7" data-fmt="{}%" data-dec="1">18.7%</div><div class="l">Adj. EBITA margin</div><div class="s">EBITA up 12.3% organically</div><div class="bar"><div class="tick"></div><div class="mw"><div class="mark"></div></div></div><div class="cap">2030 target ≈21.2%</div></div>
+          <div class="c" style="--v:88.8%;--t:80%"><div class="n" data-to="4.6" data-fmt="€{}bn" data-dec="1">€4.6bn</div><div class="l">Free cash flow</div><div class="s">111% of net income</div><div class="bar"><div class="fill"></div><div class="tick solid"></div></div><div class="cap">line = 100% of net income</div></div>
+          <div class="c" style="--v:19%;--t:25%"><div class="n" data-to="19" data-fmt="{}%" data-dec="0">19%</div><div class="l">Software &amp; services</div><div class="s">share of revenue</div><div class="bar"><div class="fill"></div><div class="tick"></div></div><div class="cap">2030 target ~25%</div></div>
+        </div>
+      </div>
+
+      <div class="box a" style="left:760px;top:456px;width:1064px;height:548px"><div class="bh">Seven arenas, one system<span>1 dot = 1% of 2025 orders</span></div></div>
+      <svg class="g" viewBox="0 0 1920 1080" aria-hidden="true"><g id="rows"></g>
+        <g class="a" id="node"><circle cx="852" cy="760" r="46" fill="#0b1512" stroke="#3DCD58" stroke-width="2.5"/><image href="media/se-emblem.png" x="828" y="736" width="48" height="48" style="filter:brightness(0) invert(1)"/></g></svg>
+      <div class="dl" id="d2"></div>
+      <div class="dcn a" id="dcn" data-to="30" data-fmt="{}%" data-dec="0">30%</div>
+      <div class="dct a"><b>of 2025 orders come from data centres</b>, the #1 market, growing more than 10% a year to 2030</div>
+      <div class="src a"><span>Source: Schneider Electric FY2025 results (26 Feb 2026), 2025 URD, Capital Markets Day (Dec 2025). Arenas and brands: group assessment from company reports.</span><span>2</span></div>
+    </section>
+
+    <!-- 3 · profitable in an attractive industry (slides 4–6 of the full review, merged) -->
+    <section class="pan" id="p2">
+      <div class="meta">Schneider Electric<span>Profitable in an attractive industry</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1 class="s">Does Schneider<br>compete <i>profitably</i> in<br>an attractive industry?</h1>
+      <p class="lead a" data-t="200">Electrical equipment earns <b>6.6 points above its cost of capital</b>, 3.3× the market, and Schneider earns <b>the highest return of its peers.</b></p>
+      <div class="box a" data-t="350" style="left:96px;top:456px;width:860px;height:548px"><div class="bh">An industry that creates value<span>ROIC − WACC, in points</span></div></div>
+      <div class="box a" data-t="450" style="left:980px;top:456px;width:844px;height:548px"><div class="bh">Schneider earns the most<span>ROIC = margin × turnover, 2025</span></div></div>
+      <div class="src a" data-t="3600"><span>Source: Damodaran Online, US industry averages (Jan 2026); group calculations from 2025 annual reports, ROIC = operating income × (1 − tax rate) ÷ (equity + net debt). Rockwell’s fiscal year ends September 2025.</span><span>3</span></div>
+    </section>
+
+    <!-- 4 · field of play: market matrix, vision & mission, level of ambition -->
+    <section class="pan" id="p3">
+      <div class="meta">Schneider Electric<span>Field of play</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1>Where will Schneider<br>grow <i>next</i>?</h1>
+      <p class="lead a" data-t="200">Growth starts with existing customers and expands into related offers, <b>to build a more sustainable and resilient future.</b></p>
+      <div class="box a" data-t="350" style="left:96px;top:456px;width:1100px;height:548px"><div class="bh">Schneider Electric’s field of play<span>customers × offers</span></div></div>
+      <div class="box a" data-t="450" style="left:1220px;top:456px;width:604px;height:548px">
+        <div class="q a" data-t="2500" style="top:26px"><div class="k">Vision</div><blockquote style="font-size:23px">“Build a more sustainable and resilient future for everyone.”</blockquote></div>
+        <div class="q a" data-t="2650" style="top:134px"><div class="k">Mission</div><blockquote style="font-size:23px">“Improve energy efficiency and sustainability through electrification, automation and digital technology.”</blockquote></div>
+        <div class="hr fd" data-t="2800" style="left:28px;right:28px;top:284px"></div>
+      </div>
+      <div class="src a" data-t="3800"><span>Source: Schneider Electric Capital Markets Day (Dec 2025), FY2025 results, H1 2026 results, company announcements. Matrix status: group assessment. ROCE range: long-term ambition.</span><span>4</span></div>
+    </section>
+
+    <!-- 5 · PESTEL and five forces -->
+    <section class="pan" id="p4">
+      <div class="meta">Schneider Electric<span>PESTEL &amp; five forces</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1 class="s">What supports<br>profitability, and<br>what <i>threatens</i> it?</h1>
+      <p class="lead a" data-t="200">Economic and technology tailwinds carry <b>55% of the macro weight</b>; rivalry and rising costs <b>squeeze the margin.</b></p>
+      <div class="box a" data-t="350" style="left:96px;top:456px;width:852px;height:548px"><div class="bh">PESTEL<span>weight · group assessment</span></div></div>
+      <div class="box a" data-t="450" style="left:972px;top:456px;width:852px;height:548px"><div class="bh">Five forces<span>weight · group assessment</span></div></div>
+      <div class="src a" data-t="3800"><span>Weights: group assessment, each set totals 100%. Drivers: Schneider Electric FY2025 results and Capital Markets Day (Dec 2025), IEA, Wood Mackenzie, company reports of the ten main rivals.</span><span>5</span></div>
+    </section>
+
+    <!-- 6 · five scenarios -->
+    <section class="pan" id="p5">
+      <div class="meta">Schneider Electric<span>Five scenarios</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1>Five scenarios<br>to <i>watch</i></h1>
+      <p class="lead a" data-t="200">AI and grid demand could lift volumes, <b>while three other scenarios put pricing at risk.</b></p>
+      <div class="box a" data-t="350" style="left:96px;top:456px;width:1728px;height:548px"><div class="bh">Scenario, the signal behind it, and what it hits<span>scenarios, not forecasts</span></div></div>
+      <div class="src a" data-t="3400"><span>Source: Schneider Electric FY2025 results (30% of orders: exposure, not probability; net price −€179m); Wood Mackenzie (US transformer shortfall); CBRE North America Data Center Trends H2 2025; ARC Advisory.</span><span>6</span></div>
+    </section>
+
+    <!-- 7 · value chain and capabilities -->
+    <section class="pan" id="p6">
+      <div class="meta">Schneider Electric<span>Value chain</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1 class="s">Which capabilities<br>win, and where<br>are the <i>gaps</i>?</h1>
+      <p class="lead a" data-t="200">Strong ecosystem, weak on price and service: <b>the weaknesses sit exactly where the 2030 margin must come from.</b></p>
+      <div class="src a" data-t="3800"><span>Source: group assessment backed by Schneider Electric FY2025 results, Capital Markets Day (Dec 2025), Gartner Supply Chain Top 25 (2023–2026). Strength against Siemens, ABB, Eaton, Legrand, Honeywell.</span><span>7</span></div>
+    </section>
+
+    <!-- 8 · priorities on three horizons -->
+    <section class="pan" id="p7">
+      <div class="meta">Schneider Electric<span>Priorities on three horizons</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1 class="s">Which priorities<br>drive the three<br><i>horizons</i>?</h1>
+      <p class="lead a" data-t="200">Defend core margins, scale services and test community energy, <b>carried by five enabling priorities.</b></p>
+      <div class="src a" data-t="4000"><span>Framework: three horizons and strategic / enabling priorities. Company = Schneider Electric’s target; Group = our proposal. Enabling priorities built from the capabilities of the value chain, slide 7.</span><span>8</span></div>
+    </section>
+
+    <!-- 9 · review of the priorities -->
+    <section class="pan" id="p8">
+      <div class="meta">Schneider Electric<span>Review of the priorities</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1 class="s">How does the review<br>strengthen the<br><i>ambition</i>?</h1>
+      <p class="lead a" data-t="200">Three retained, four modified, none removed, <b>one added: skills, the gap the impact matrix shows.</b></p>
+      <div class="box a" data-t="350" style="left:96px;top:456px;width:1000px;height:548px"><div class="bh">Decision on each priority<span>after the impact matrix</span></div></div>
+      <div class="box a" data-t="450" style="left:1120px;top:456px;width:704px;height:548px"><div class="bh">What it adds to the ambition<span>qualitative, not quantified</span></div></div>
+      <div class="src a" data-t="3800"><span>Criteria: remove an H1 or H2 priority that moves no target strongly; add one where targets have no owner. Group assessment of the impact of each priority on the 2030 targets.</span><span>9</span></div>
+    </section>
+
+    <!-- 10 · what to do now -->
+    <section class="pan" id="p9">
+      <div class="meta">Schneider Electric<span>What to do now</span></div><img class="lg" src="media/logo-white.svg" alt="">
+      <h1>Three decisions<br>for <i>now</i></h1>
+      <p class="lead a" data-t="200">Turn the installed base into <b>profitable, service-led growth.</b></p>
+      <div class="src a" data-t="2600"><span>Source: slides 2–9 of this presentation.</span><span>10</span></div>
+    </section>
+
+  </div>
+  <div id="chrome">
+    <div class="tl">Schneider Electric<span>Strategic review, FY2025</span></div>
+    <div class="tr">ESCP Business School<br>Strategy</div>
+    <svg class="arc" viewBox="0 0 120 20" aria-hidden="true"><path d="M4 16 Q60 -6 116 16" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/></svg>
+    <div class="nm" id="nm"></div><div class="ct" id="ct"></div>
+    <div class="hint">scroll or drag to browse · click or Enter to open · Esc to come back</div>
+  </div>
+  <div id="bar">
+    <button class="bd" id="bd"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span id="bdl">Detail</span></button>
+    <div class="pill"><button id="bp" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="bn"></span><button id="bx" aria-label="next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <button class="bc" id="bc" aria-label="back to the library"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const stage = $('#stage'), ring = $('#ring'), chrome = $('#chrome');
+  let K = 1; const fit = () => { K = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${K})`; };
+  addEventListener('resize', fit); fit();
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+  const el = (cls, css, html, p, t) => { const e = document.createElement('div'); e.className = cls; if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; if (t != null) e.dataset.t = t; p.appendChild(e); return e; };
+  const pans = $$('.pan');
+  const NAMES = ['Schneider Electric', 'Who is Schneider', 'Profitable in an attractive industry', 'Field of play', 'PESTEL & five forces', 'Five scenarios', 'Value chain', 'Priorities on three horizons', 'Review of the priorities', 'What to do now'];
+  const svgIn = p => { const s = mk('svg', { class: 'g', viewBox: '0 0 1920 1080', 'aria-hidden': 'true' }); p.appendChild(s); return s; };
+
+  /* ---------------- dots (shared by slides 2, 3, 9) ---------------- */
+  const GX = 1582, GY = 686, GAP = 16.5;
+  const makeDots = box => [...Array(100)].map((_, k) => { const d = el('dt', '', '<i></i>', box); d._g = [GX + Math.floor(k / 10) * GAP, GY + (k % 10) * GAP]; return d; });
+  const put = (d, [x, y], o = 1) => { d.style.transform = `translate(${x}px,${y}px)`; d.style.opacity = o; };
+  const cls = (d, c) => { d.className = 'dt' + (c ? ' ' + c : ''); };
+
+  /* ---------------- slide 2: cables + dots ---------------- */
+  const ARENAS = [['Electrical distribution', 'Square D, Acti9, PrismaSeT'], ['Buildings & homes', 'EcoStruxure Building, Wiser'], ['Grid & utilities', 'EcoStruxure ADMS, RM AirSeT'],
+    ['Data centres', 'APC, Galaxy UPS, Motivair'], ['Industrial automation', 'Modicon, Altivar'], ['Industrial software', 'AVEVA'], ['E-mobility', 'EVlink']];
+  const HOT = 3, SX = 900, SY = 760, TX = 1150, DY = 60;
+  const rows = ARENAS.map(([name, brands], i) => {
+    const y = SY + (i - HOT) * DY, hot = i === HOT, g = mk('g', { class: 'row' + (hot ? ' hot' : '') }, $('#rows'));
+    const d = hot ? `M${SX},${SY} L1566,${SY}` : `M${SX},${SY} C${SX + 140},${SY} ${TX - 140},${y} ${TX},${y}`;
+    mk('path', { class: 'cable', d, pathLength: 100 }, g); mk('path', { class: 'pulse', d, pathLength: 100, style: `animation-delay:${-i * 0.37}s` }, g);
+    mk('circle', { class: 'term', cx: TX, cy: y, r: 7 }, g);
+    mk('text', { class: 'lbl', x: TX + 22, y: hot ? y - 12 : y - 2 }, g).textContent = name;
+    mk('text', { class: 'brd', x: TX + 22, y: hot ? y + 27 : y + 20 }, g).textContent = brands;
+    return g; });
+  const d2 = makeDots($('#d2'));
+
+  /* ---------------- card helpers for the three charts taken from the Pirelli deck (slides 13–15), drawn in this deck's dark look ---------------- */
+  const kc = (p, x, y, w, h, t, cls = '') => el('kc a ' + cls, `left:${x}px;top:${y}px;width:${w}px;height:${h}px`, '', p, t);
+  const kh = (c, h, side = '') => el('kh', '', h + (side ? `<span>${side}</span>` : ''), c);
+  const tx = (p, css, html, t, cls = '') => el('t ' + cls, css, html, p, t);
+
+  /* ---------------- shared small pieces ---------------- */
+  const G = v => `<b style="color:var(--se);font-weight:600">${v}</b>`;
+  const C = v => `<b style="color:var(--copper);font-weight:600">${v}</b>`;
+  const owner = w => `<span class="chip ${w === 'Company' ? 'gs' : 'n'}" style="font-size:13px;padding:5px 9px;margin-left:10px;vertical-align:1px">${w}</span>`;
+  const pc = (c, k = 'gs') => `<span class="chip ${k}" style="font-size:14px;padding:5px 10px">${c}</span>`;
+
+  /* ---------------- slide 3: an industry that creates value, and the best return in it ---------------- */
+  { const p = pans[2], Z = 470, U = 18, X = v => Z + v * U;
+    const IND = [['Software', 20.0], ['Machinery', 16.7], ['Engineering', 16.6], ['Building materials', 12.4], ['Electrical equipment', 6.6, 'se'],
+      ['Total market', 2.0, 'ref'], ['Utility', 1.6], ['Power', -1.0], ['Green & renewable energy', -2.6]];
+    [0, 5, 10, 15, 20].forEach(v => { el('gl fd', `left:${X(v)}px;top:526px;height:380px;${v === 0 ? 'background:rgba(255,255,255,.35)' : ''}`, '', p, 600);
+      el('t ax fd', `left:${X(v)}px;top:918px;transform:translateX(-50%)`, v ? '+' + v : '0', p, 600); });
+    el('t ax fd', `left:${Z - 14}px;top:950px;transform:translateX(-100%)`, '← destroys value', p, 700);
+    el('t ax fd', `left:${Z + 14}px;top:950px`, 'creates value →', p, 700);
+    IND.forEach(([n, v, k], i) => { const y = 548 + i * 42, neg = v < 0, hot = k === 'se';
+      el('t a', `left:110px;width:${Z - 70 - 110}px;text-align:right;top:${y - 11}px;font:${hot ? 600 : 400} 20px/1 var(--f);color:${hot ? 'var(--se)' : k === 'ref' ? 'var(--white)' : 'var(--mid)'}`, n.replace('&', '&amp;'), p, 650 + i * 50);
+      el('ib gx' + (neg ? ' neg' : '') + (hot ? ' se' : k === 'ref' ? ' ref' : ''), `left:${neg ? X(v) : Z}px;top:${y}px;width:${Math.abs(v) * U}px`, '', p, 1000 + i * 100);
+      el('t vl fd', `top:${y - 10}px;left:${(neg ? Z : X(v)) + 12}px;${neg ? 'color:var(--copper)' : ''};${hot ? 'color:var(--se);font-weight:600' : ''}`,
+        (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1), p, 1600 + i * 100); });
+
+    /* right: ROIC = margin × turnover, three peers */
+    const R0 = 1214, RU = 26;
+    el('t ax fd', 'left:1008px;top:532px', 'margin × capital turnover', p, 700);
+    el('t ax fd', `left:${R0}px;top:532px`, 'return on invested capital', p, 700);
+    [['Schneider', 12.8, 1.28, 16.4, 1], ['Rockwell', 10.5, 1.30, 13.7, 0], ['Legrand', 14.1, 0.82, 11.6, 0]].forEach(([n, m, t, r, hot], i) => { const y = 600 + i * 64, tt = 900 + i * 260;
+      el('t a', `left:1008px;top:${y - 22}px;font:${hot ? 600 : 500} 22px/1 var(--f);color:${hot ? 'var(--se)' : 'var(--white)'}`, n + `<span style="display:block;margin-top:6px;font:400 16px/1 var(--f);color:var(--grey)">${m.toFixed(1)}% × ${t.toFixed(2)}×</span>`, p, tt);
+      el('ib gx' + (hot ? ' se' : ''), `left:${R0}px;top:${y}px;width:${r * RU}px;height:24px;margin-top:-12px`, '', p, tt + 150);
+      el('t fd', `left:${R0 + r * RU + 14}px;top:${y - 16}px;font:600 ${hot ? 34 : 26}px/1 var(--f);letter-spacing:-.03em;color:${hot ? 'var(--se)' : 'var(--mid)'}`, r.toFixed(1) + '%', p, tt + 600); });
+    el('hr fd', 'left:1008px;width:788px;top:770px', '', p, 1900);
+    [['Connected systems', 'One platform: EcoStruxure links hardware and software'], ['Switching costs', 'Replacing one piece means re-engineering the rest'], ['Repeat sales', 'The installed base keeps buying upgrades and services']]
+      .forEach(([h, d], i) => { const x = 1008 + i * 263, t = 2100 + i * 280;
+        el('chev fd' + (i === 2 ? ' on' : ''), `left:${x}px;top:796px;width:262px;font-size:15px;letter-spacing:.08em;padding-left:26px`, h, p, t);
+        el('t a', `left:${x + 4}px;top:866px;width:236px;white-space:normal;font:400 18px/1.36 var(--f);color:var(--mid)`, d, p, t + 120); }); }
+
+  /* ---------------- slide 4: field of play + vision, mission, level of ambition ---------------- */
+  { const p = pans[3], X0 = 350, CW = 278, Y0 = 556, CH = 128;
+    const MM = [[['More data-centre sales', '30% of orders', 'g'], ['Liquid cooling', 'Motivair', 'g'], ['Industrial AI software', 'Cognite, $3.1bn', 'b']],
+      [['Equip AI factories', 'designs with NVIDIA', 'g'], ['Grid software', 'AiDASH, $350m', 'b'], ['AI model for energy', 'first model, CMD 2025', 'o']],
+      [['Home EV chargers', 'EVlink, Wiser', 'o'], ['Home batteries', 'eStar JV', 'o'], ['Not pursued', '€1–1.5bn to divest', 'n']]];
+    const MROW = [['Current customers', 'data centres, buildings, industry'], ['Adjacent customers', 'AI factories, power utilities'], ['New customers', 'European homes']];
+    ['Current offers', 'Related offers', 'New offers'].forEach((h, j) => el('t ax fd', `left:${X0 + j * CW + 4}px;top:526px`, h, p, 600));
+    MROW.forEach(([h, d], i) => el('t a', `left:124px;top:${Y0 + i * CH + 22}px;width:206px;white-space:normal;font:500 20px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;margin-top:6px;font:400 16px/1.25 var(--f);color:var(--grey)">${d}</span>`, p, 650 + i * 80));
+    MM.forEach((row, i) => row.forEach(([t, d, s], j) => el('mc a ' + s, `left:${X0 + j * CW}px;top:${Y0 + i * CH}px;width:${CW - 12}px;height:${CH - 12}px`, `<b>${t}</b><span>${d}</span>`, p, 900 + (i + j) * 220)));
+    el('t sm fd', 'left:124px;top:950px;display:flex;align-items:center;gap:34px',
+      [['g', 'Growing today'], ['b', 'Acquisition-led expansion'], ['', 'Option'], ['n', 'Outside scope']].map(([s, l]) => `<span style="display:flex;align-items:center;gap:10px"><i class="mcs ${s}" style="${s === 'n' ? 'border-style:dashed' : ''}"></i>${l}</span>`).join(''), p, 2200);
+    const box = $$('.box', p)[1];
+    el('t fd', 'left:28px;top:304px;font:600 15px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--se)', 'Level of ambition · 2030', box, 2900);
+    [['Organic growth', '+8.9%', '+7–10% a year'], ['Adj. EBITA margin', '18.7%', '≈21.2%'], ['Software &amp; services share', '19% (~€7.6bn)', '~25%'], ['ROCE', '15.1%', '15–20%', 'long term']]
+      .forEach(([n, a, b, note], i) => { const y = 346 + i * 48, t = 3000 + i * 140;
+        if (i) el('hr fd', `left:28px;right:28px;top:${y - 14}px;background:rgba(255,255,255,.06)`, '', box, t);
+        el('t a', `left:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--mid)`, n, box, t);
+        el('t a', `right:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, `${a} <span style="color:var(--dim)">→</span> ${G(b)}` + (note ? ` <span style="font-size:15px;color:var(--dim)">${note}</span>` : ''), box, t + 60); }); }
+
+  /* ---------------- slide 5: PESTEL and five forces, weights from the group ---------------- */
+  { const p = pans[4];
+    const PE = [['Political', 15, 'Electrification incentives, permit delays and trade rules', 'Mixed'], ['Economic', 30, 'AI and grid investment, higher rates and input costs', 'Strong +'],
+      ['Social', 10, 'Smart-building demand, skilled labour shortages', 'Positive +'], ['Technology', 25, 'Liquid cooling, grid automation and AI analytics', 'Strong +'],
+      ['Environment', 10, 'SF₆ phase-out, resilience and circular design', 'Positive +'], ['Legal', 10, 'Product compliance and sustainability reporting', 'Mixed']];
+    const PO = [['Rivalry', 35, '10 main rivals, 7 of them active in data centres', 'High −'], ['Supplier power', 20, 'Raw material and tariff costs, partly offset by local production', 'Medium −'],
+      ['Buyer power', 20, 'Large buyers, but shortages limit their bargaining power', 'Medium −'], ['New entrants', 15, 'Certifications, R&amp;D and the installed base limit entry', 'Low −'],
+      ['Substitutes', 10, 'Few hardware alternatives; watch the 800V transition', 'Low −']];
+    console.assert(PE.reduce((s, r) => s + r[1], 0) === 100 && PO.reduce((s, r) => s + r[1], 0) === 100, 'each set of weights totals 100%');
+    console.assert(PE.filter(r => r[3] === 'Strong +').reduce((s, r) => s + r[1], 0) === 55, '55% of the PESTEL weight is strongly positive');
+    const EFF = { 'Strong +': ['var(--se)', 'g'], 'Positive +': ['rgba(61,205,88,.45)', 'gs'], 'Mixed': ['rgba(255,255,255,.3)', 'n'],
+      'High −': ['var(--copper)', 'o'], 'Medium −': ['rgba(201,138,75,.55)', 'o'], 'Low −': ['rgba(255,255,255,.26)', 'n'] };
+    [[PE, 96, 'pestel'], [PO, 972, 'porter']].forEach(([rows, x0, k], s) => {
+      const step = k === 'pestel' ? 64 : 76, y0 = k === 'pestel' ? 548 : 556;
+      rows.forEach(([n, w, d, e], i) => { const y = y0 + i * step, t = 700 + s * 900 + i * 130, [col, chip] = EFF[e];
+        if (i) el('hr fd', `left:${x0 + 28}px;width:796px;top:${y - step / 2 + 4}px;background:rgba(255,255,255,.06)`, '', p, 600);
+        el('t a', `left:${x0 + 28}px;top:${y - 18}px;font:500 21px/1 var(--f);color:var(--white)`, n, p, t);
+        el('t fd', `left:${x0 + 28}px;top:${y + 10}px;width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 16px/1.2 var(--f);color:var(--grey)`, d, p, t + 80);
+        el('ib gx', `left:${x0 + 236}px;top:${y - 8}px;width:${w * 9}px;height:14px;margin-top:-7px;background:${col}`, '', p, t + 120);
+        el('t vl fd', `left:${x0 + 236 + w * 9 + 12}px;top:${y - 18}px`, w + '%', p, t + 400);
+        el('t fd', `left:${x0 + 824}px;top:${y - 22}px;transform:translateX(-100%)`, `<span class="chip ${chip}" style="font-size:15px;padding:6px 11px">${e}</span>`, p, t + 300); }); });
+    el('hr fd', 'left:124px;width:796px;top:928px', '', p, 2800);
+    el('t a', 'left:124px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${G('55%')} of the weight is strongly positive (economic and technology), but rising costs can absorb pricing gains.`, p, 2900);
+    el('hr fd', 'left:1000px;width:796px;top:928px', '', p, 2800);
+    el('t a', 'left:1000px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${C('35%')} on rivalry, the biggest pressure: 10 main rivals, 7 of them in data centres, Schneider’s #1 market.`, p, 3100); }
+
+  /* ---------------- slide 6: five scenarios ---------------- */
+  { const p = pans[5];
+    const HL = [['30%', 'AI factories adopt 800V power', 'of orders already come from data centres: exposure, not probability', 1], ['15%', 'Transformer shortages persist', 'US transformer shortfall in 2026', 1],
+      ['−6%', 'Data-centre construction slows', 'North American capacity under construction, H2 2025', 0], ['−€179m', 'Tariffs outpace price increases', '2025 net price effect on profit', 0],
+      ['4×', 'Low-cost Chinese automation expands', 'US imports from China since 2023', 0]];
+    console.assert(HL.filter(h => h[3]).length === 2, 'two scenarios lift volume, three put pricing at risk');
+    HL.forEach(([n, h, d, up], i) => { const y = 566 + i * 88, t = 700 + i * 300, c = up ? 'var(--se)' : 'var(--copper)';
+      if (i) el('hr fd', `left:124px;width:1672px;top:${y - 44}px`, '', p, 600);
+      el('fd', `position:absolute;left:112px;top:${y - 30}px;width:4px;height:60px;border-radius:2px;background:${c}`, '', p, t);
+      el('t ax a', `left:140px;top:${y - 9}px`, '0' + (i + 1), p, t);
+      el('t big a', `left:204px;top:${y - 23}px;color:${c}`, n, p, t + 80);
+      el('t a', `left:520px;top:${y - 27}px;font:500 25px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;font:400 18px/1.3 var(--f);color:var(--grey)">${d}</span>`, p, t + 160);
+      el('t ry', `left:1796px;top:${y - 11}px;transform:translateX(-100%);--d:${up ? 22 : -22}px;font:600 18px/1 var(--f);letter-spacing:.08em;color:${c}`, up ? 'OPPORTUNITY · VOLUME ↑' : 'THREAT · PRICING ↓', p, t + 360); }); }
+
+  /* ---------------- slide 7: value chain, capabilities, relevance vs strength ---------------- */
+  { const p = pans[6], W = 331, Gp = 18;
+    const VC = [['Outbound logistics', 3, '#1', 'Gartner supply chain, 4 years'], ['Marketing &amp; sales', 3, '~1M', 'partners sell and install it'], ['Operations', 2, '160+', 'factories, productivity rising'],
+      ['Inbound logistics', 2, '90%', 'made in the region where sold'], ['Service', 0, '~16%', 'of the installed base serviced']];
+    const LVL = ['Behind', 'At par', 'Ahead', 'Clear lead'];
+    VC.forEach(([a, v, num, txt], i) => { const x = 96 + i * (W + Gp), t = 450 + i * 200, hot = v === 3, bad = v === 0;
+      el('chev fd' + (hot ? ' on' : bad ? ' bad' : ''), `left:${x}px;top:456px;width:${W + 14}px;font-size:16px;letter-spacing:.1em;padding-left:30px`, a, p, t);
+      const c = kc(p, x, 518, W, 168, t + 100, hot ? 'hl' : '');
+      tx(c, 'left:22px;top:20px', `<span class="chip ${hot ? 'g' : bad ? 'o' : 'n'}" style="font-size:14px;padding:6px 11px">${LVL[v]}</span>`, t + 200, 'fd');
+      tx(c, `left:22px;top:66px;font:600 44px/1 var(--f);letter-spacing:-.035em;color:${bad ? 'var(--copper)' : hot ? 'var(--se)' : 'var(--white)'}`, num, t + 300);
+      tx(c, 'left:22px;top:122px;width:290px;white-space:normal;font:400 17px/1.3 var(--f);color:var(--mid)', txt, t + 350, 'a'); });
+
+    /* bottom left: four capabilities, built from the S L O P T M levers */
+    const LEV = [['S', 'Suppliers'], ['L', 'Location'], ['O', 'Organisation'], ['P', 'People'], ['T', 'Technology'], ['M', 'Mgmt systems']];
+    const CAP = [['Connected systems', 'SPT'], ['Resilient regional supply chain', 'SLM'], ['Reach through ~1M partners', 'LOP'], ['Lifecycle services', 'LPT']];
+    const cl = kc(p, 96, 712, 852, 292, 1600); kh(cl, 'Four capabilities', 'operating-model levers');
+    CAP.forEach(([n, l], i) => { const y = 64 + i * 46, t = 1750 + i * 150;
+      tx(cl, `left:24px;top:${y}px;font:500 20px/1.2 var(--f)`, n, t, 'a');
+      LEV.forEach(([k], j) => { const on = l.includes(k);
+        tx(cl, `left:${560 + j * 44}px;top:${y - 3}px;width:34px;height:30px;border-radius:7px;text-align:center;font:600 16px/30px var(--f);${on ? 'background:rgba(61,205,88,.2);color:#7FE394' : 'background:rgba(255,255,255,.04);color:var(--dim)'}`, k, t + 80 + j * 30, 'fd'); }); });
+    tx(cl, 'left:24px;top:252px;width:804px;white-space:normal;font:400 15px/1.3 var(--f);color:var(--dim)', LEV.map(([k, n]) => `<b style="color:var(--grey);font-weight:600">${k}</b> ${n}`).join(' · '), 2500, 'fd');
+
+    /* bottom right: relevance vs strength, the two gaps in copper */
+    const RS = [['Installed base', 10, 9], ['Partner network', 9, 9], ['Lifecycle services', 9, 4], ['Pricing discipline', 7, 3]];
+    const cr = kc(p, 972, 712, 852, 292, 1700); kh(cr, 'Relevance vs strength', '○ relevance &nbsp;● strength, 0–10');
+    const SX = v => 300 + v * 44;
+    [0, 5, 10].forEach(v => { tx(cr, `left:${SX(v)}px;top:62px;width:1px;height:178px;background:${v ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.25)'}`, '', 1800, 'fd');
+      tx(cr, `left:${SX(v)}px;top:250px;transform:translateX(-50%)`, String(v), 1800, 'ax fd'); });
+    RS.forEach(([n, r, s], i) => { const y = 84 + i * 46, gap = r - s >= 4, col = gap ? 'var(--copper)' : 'var(--se)', t = 2000 + i * 220;
+      tx(cr, `left:24px;top:${y - 11}px;font:500 19px/1.2 var(--f);color:${gap ? 'var(--copper)' : 'var(--white)'}`, n, t, 'a');
+      tx(cr, `left:${SX(s)}px;top:${y - 1}px;width:${(r - s) * 44}px;height:2px;background:${col};opacity:.7`, '', t + 150, 'gx');
+      tx(cr, `left:${SX(r) - 8}px;top:${y - 8}px;width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px solid ${col};background:#0e1311`, '', t + 300, 'fd');
+      tx(cr, `left:${SX(s) - 8}px;top:${y - 8}px;width:16px;height:16px;border-radius:50%;background:${col}`, '', t + 300, 'fd');
+      tx(cr, `left:${SX(10) + 24}px;top:${y - 10}px;font:500 18px/1 var(--f);color:${col}`, `${r} · ${s}`, t + 400, 'fd'); }); }
+
+  /* ---------------- slide 8: three horizons, three strategic and five enabling priorities ---------------- */
+  { const p = pans[7], s = svgIn(p), K2 = .62, sy = d => d.replace(/(\d+),(\d+)/g, (m, x, y) => x + ',' + Math.round(396 + (y - 396) * K2));
+    const HZ = ['Extend and defend the core', 'Build and scale emerging businesses', 'Create options for future growth'], COLX = [96, 680, 1264], COLW = 560;
+    mk('path', { d: sy('M120,396 L120,604 L1824,604'), fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 1.5, class: 'fd', 'data-t': 300 }, s);
+    tx(p, 'left:1824px;top:533px;transform:translateX(-100%);font:400 15px/1 var(--f);color:var(--dim)', 'Time →', 350, 'fd');
+    tx(p, 'left:100px;top:462px;transform:translate(-50%,-50%) rotate(-90deg);font:400 15px/1 var(--f);color:var(--dim)', 'Value', 350, 'fd');
+    [['', 'M120,584 C260,480 470,456 780,460', '#F4F6F5'], ['M120,596 C300,628 520,622 660,548', 'M660,548 C780,470 1020,440 1300,444', '#3DCD58'], ['M120,592 C520,640 960,636 1200,540', 'M1200,540 C1360,470 1580,432 1824,428', '#C98A4B']]
+      .forEach(([dash, line, col], i) => { const t = 500 + i * 400;
+        if (dash) mk('path', { d: sy(dash), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-dasharray': '7 7', opacity: .7, class: 'fd', 'data-t': t }, s);
+        mk('path', { class: 'dw', d: sy(line), pathLength: 100, fill: 'none', stroke: col, 'stroke-width': 3.5, 'data-t': t + 150 }, s);
+        tx(p, `left:${[150, 700, 1290][i]}px;top:396px;font:400 17px/1 var(--f);color:var(--grey)`, `<b style="font-weight:600;color:${col}">Horizon ${i + 1}</b> · ${HZ[i]}`, t, 'fd'); });
+    [['SP1', 'Grow integrated solutions while protecting margins', `net price ${G('−€179m → ≥ 0')} by 2028`, 'Group'],
+      ['SP2', 'Scale energy-efficiency and circular upgrade services', `software &amp; services ${G('19% → ~25%')} by 2030`, 'Company'],
+      ['SP3', 'Develop smart-energy services for underserved communities', `pilot communities ${G('0 → 2')} by 2028`, 'Group']]
+      .forEach(([k, n, kr, w], i) => { const t = 1600 + i * 200, c = kc(p, COLX[i], 566, COLW, 146, t); kh(c, `${k} · Horizon ${i + 1}`, 'strategic priority');
+        tx(c, 'left:24px;top:50px;width:512px;white-space:normal;font:500 21px/1.2 var(--f)', n, t + 50);
+        tx(c, 'left:24px;top:108px;font:400 17px/1.2 var(--f);color:var(--mid)', kr + owner(w), t + 150, 'fd'); });
+    const LV = 'SLOPTM';
+    [['E1', 'Lifecycle services', 'LPT', `installed base serviced ${G('~16% → 30%')} by 2030`, 'Group'],
+      ['E2', 'One connected software and data platform', 'SPT', `AiDASH and Cognite integrated ${G('0 of 2 → 2 of 2')} by 2028`, 'Group'],
+      ['E3', 'Resilient regional supply chain', 'SLM', `new contracts with cost pass-through ${G('→ 100%')} by 2027`, 'Group'],
+      ['E4', 'Partner-led reach and local delivery', 'LOP', `partners certified for services ${G('×2 vs 2027')} by 2030`, 'Group'],
+      ['E5', 'Skills for the electrification workforce', 'PM', `employees upskilled each year ${G('31% → 100%')} by 2030`, 'Company', 1]]
+      .forEach(([k, n, l, kr, w, add], j) => { const t = 2300 + j * 200, c = kc(p, 96, 724 + j * 56, 1728, 50, t, add ? 'hl' : '');
+        tx(c, 'left:20px;top:15px;font:500 19px/1 var(--f)', `<span style="color:var(--se);margin-right:12px">${k}</span>${n}` + (add ? '<span class="nw">added</span>' : ''), t);
+        tx(c, 'left:620px;top:10px;display:flex;gap:5px', [...LV].map(x => `<span style="display:inline-block;width:26px;height:28px;border-radius:6px;text-align:center;font:600 14px/28px var(--f);${l.includes(x) ? 'background:rgba(61,205,88,.2);color:#7FE394' : 'background:rgba(255,255,255,.04);color:var(--dim)'}">${x}</span>`).join(''), t + 100, 'fd');
+        tx(c, 'right:20px;top:11px;font:400 17px/1.2 var(--f);color:var(--mid)', kr + owner(w), t + 150, 'fd'); }); }
+
+  /* ---------------- slide 9: the review, decision by decision ---------------- */
+  { const p = pans[8];
+    const DEC = [['3', 'Retained', ['SP3', 'E2', 'E4'], 'They already drive their targets: keep them as they are.', 'var(--white)', 'n'],
+      ['4', 'Modified', ['SP1', 'SP2', 'E1', 'E3'], 'Key results sharpened, overlaps between priorities removed.', 'var(--se)', 'gs'],
+      ['0', 'Removed', [], 'Every H1 and H2 priority moves at least one 2030 target.', 'var(--dim)', 'n'],
+      ['1', 'Added', ['E5'], 'Nobody owned learning and growth: skills get their own priority.', 'var(--se)', 'g']];
+    console.assert(DEC.reduce((s, d) => s + d[2].length, 0) === 8 && DEC.every(d => +d[0] === d[2].length), 'eight priorities, one decision each');
+    DEC.forEach(([n, h, cs, why, col, k], i) => { const y = 540 + i * 112, t = 700 + i * 300;
+      if (i) el('hr fd', `left:124px;width:944px;top:${y - 22}px`, '', p, 600);
+      el('t a', `left:124px;top:${y - 4}px;font:600 64px/1 var(--f);letter-spacing:-.04em;color:${col}`, n, p, t);
+      el('t a', `left:214px;top:${y}px;font:500 25px/1 var(--f);color:var(--white)`, h, p, t + 80);
+      el('t a', `left:214px;top:${y + 38}px;font:400 18px/1.3 var(--f);color:var(--grey)`, why, p, t + 160);
+      el('t fd', `left:1068px;top:${y - 2}px;transform:translateX(-100%);display:flex;gap:6px`, cs.length ? cs.map(c => pc(c, k)).join('') : '<span style="font:400 18px/1 var(--f);color:var(--dim)">none</span>', p, t + 240); });
+    [['Adj. EBITA margin', '18.7% → ≈21.2%', ['SP1', 'E3'], 'protect pricing and pass costs through'],
+      ['Software &amp; services share', '19% → ~25%', ['SP2', 'E1', 'E2'], 'service the installed base on one platform'],
+      ['Young people trained', '1.4M → 3M', ['E5'], 'and employees upskilled each year 31% → 100%']]
+      .forEach(([h, v, cs, d], i) => { const y = 536 + i * 150, t = 2000 + i * 300;
+        if (i) el('hr fd', `left:1148px;width:648px;top:${y - 24}px`, '', p, 1900);
+        el('t a', `left:1148px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, h, p, t);
+        el('t a', `left:1148px;top:${y + 32}px;font:600 40px/1 var(--f);letter-spacing:-.03em;color:var(--se)`, v, p, t + 100);
+        el('t fd', `left:1796px;top:${y - 4}px;transform:translateX(-100%);display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 200);
+        el('t a', `left:1148px;top:${y + 86}px;font:400 18px/1.3 var(--f);color:var(--mid)`, d, p, t + 250); }); }
+
+  /* ---------------- slide 10: three decisions for now ---------------- */
+  { const p = pans[9];
+    [['Pricing', '01', 'Protect pricing', `net price ${G('−€179m → ≥ 0')}`, 'Pass cost increases through in every new contract and hold discounts in the channel, so volume growth turns into margin.', ['SP1', 'E3']],
+      ['Services', '02', 'Monetise the installed base', `serviced ${G('~16% → 30%')} · S&amp;S ${G('~25%')}`, 'Map and service the systems already installed, through certified partners: recurring revenue that rivals find hard to take.', ['SP2', 'E1']],
+      ['People', '03', 'Build delivery skills', `upskilled each year ${G('31% → 100%')}`, 'Train the technicians and partners who install and service the systems: the gap no priority owned before the review.', ['E5']]]
+      .forEach(([h, k, verb, m, d, cs], i) => { const x = 96 + i * 584, t = 400 + i * 400;
+        el('box a', `left:${x}px;top:456px;width:560px;height:548px`, `<div class="bh">${h}<span>${k}</span></div>`, p, t);
+        el('t a', `left:${x + 28}px;top:548px;width:504px;white-space:normal;font:600 54px/1.04 var(--f);letter-spacing:-.04em;color:${i === 1 ? 'var(--se)' : 'var(--white)'}`, verb, p, t + 200);
+        el('t a', `left:${x + 28}px;top:700px;font:400 21px/1.3 var(--f);color:var(--mid)`, m, p, t + 300);
+        el('hr fd', `left:${x + 28}px;width:504px;top:756px`, '', p, t + 350);
+        el('t a', `left:${x + 28}px;top:780px;width:504px;white-space:normal;font:400 22px/1.42 var(--f);color:var(--white)`, d, p, t + 400);
+        el('t fd', `left:${x + 28}px;top:948px;display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 500); }); }
+
+
+  /* ---------------- helpers ---------------- */
+  let timers = [], busy = false;
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms)), clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const count = (e, ms) => { const to = +e.dataset.to, dec = +e.dataset.dec, f = e.dataset.fmt, t0 = performance.now(); e._c = (e._c || 0) + 1; const id = e._c;
+    const step = now => { if (e._c !== id) return; const p = Math.min(1, (now - t0) / ms), q = 1 - Math.pow(1 - p, 3); e.textContent = f.replace('{}', (to * q).toFixed(dec)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const fin = e => { e._c = (e._c || 0) + 1; e.textContent = e.dataset.fmt.replace('{}', (+e.dataset.to).toFixed(+e.dataset.dec)); };
+  const instant = (node, fn) => { const t = node._in || node; t.classList.add('noanim'); fn(); t.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove('noanim'))); };   // on a slide: freezes its content, never the slide's own move
+  const hid = (root, on) => $$('.a,.row,.kp .c,.tb,.cl', root).forEach(e => e.classList.toggle('h', on));
+  const un = (sel, root) => $$(sel, root).forEach(e => e.classList.remove('h'));
+
+  /* chart slides: every element carries data-t = the moment (ms) it appears */
+  const timed = (p, extra = {}) => ({
+    done() { $$('[data-t]', p).forEach(e => e.classList.remove('h')); $$('[data-to]', p).forEach(fin); extra.done && extra.done(); },
+    play() { const els = $$('[data-t]', p); let end = 0;
+      instant(p, () => { els.forEach(e => e.classList.add('h')); extra.reset && extra.reset(); });
+      els.forEach(e => { const t = +e.dataset.t; end = Math.max(end, t); later(t, () => { e.classList.remove('h'); if (e.dataset.to) count(e, 1100); }); });
+      extra.play && extra.play(); later(end + 1000, () => busy = false); } });
+
+  /* ---------------- each slide: its finished look, and how it builds ---------------- */
+  /* only the data-centre cable carries a pulse: one moving line, not seven, keeps the slide smooth */
+  const p1 = pans[1], hot = rows[HOT];
+  const S = [
+    { done() { hid(pans[0], false); }, play() { instant(pans[0], () => hid(pans[0], true)); later(500, () => hid(pans[0], false)); later(2200, () => busy = false); } },
+    { done() { hid(p1, false); hot.classList.add('live'); $$('[data-to]', p1).forEach(fin); d2.forEach((d, k) => { cls(d, k < 30 ? 'lit' : ''); put(d, d._g); }); },
+      play() { instant(p1, () => { hid(p1, true); hot.classList.remove('live'); d2.forEach(d => { cls(d, ''); put(d, [SX, SY], 0); }); });
+        later(250, () => un('.lead', p1)); later(450, () => un('.box', p1));
+        $$('.kp .c', p1).forEach((c, i) => later(700 + i * 140, () => { c.classList.remove('h'); count($('.n', c), 1300); }));
+        later(900, () => un('#node', p1));
+        rows.forEach((g, i) => later(1050 + i * 90, () => g.classList.remove('h')));
+        later(2150, () => hot.classList.add('live'));
+        later(1800, () => d2.forEach((d, k) => later(k * 8, () => put(d, d._g))));
+        later(3300, () => { d2.slice(0, 30).forEach((d, k) => later(k * 28, () => cls(d, 'lit'))); un('#dcn', p1); count($('#dcn'), 1000); });
+        later(3800, () => un('.dct,.src', p1)); later(4800, () => busy = false); } },
+    ...pans.slice(2).map(p => timed(p))];
+  console.assert(S.length === pans.length && pans.length === 10 && NAMES.length === 10, 'ten slides, ten builds, ten names');
+  const DET = [];
+
+  /* wrap each slide: the page on top, its detail underneath, both inside .in (the part that scrolls) */
+  pans.forEach((p, i) => { const inn = document.createElement('div'), pg = document.createElement('div'); inn.className = 'in'; pg.className = 'pg';
+    while (p.firstChild) pg.appendChild(p.firstChild); inn.appendChild(pg);
+    if (DET[i]) { const d = document.createElement('div'); d.className = 'det'; d.innerHTML = DET[i]; inn.appendChild(d); }
+    p.appendChild(inn); p._in = inn; });
+
+  /* ---------------- navigation ----------------
+     ring: a continuous scroll position (wheel, trackpad, drag, arrows) eased every frame, panels on a cylinder;
+     open: the chosen panel grows to full screen in one CSS move with its content already there;
+     → / ← slide the next page in from the side and build its charts while it arrives; ↓ scrolls to the detail */
+  const N = pans.length, SIDE = 1960, RAD = .6, RR = 1000 / Math.sin(RAD), DH = 1080;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const video = $('video', pans[0]), bar = $('#bar'), nm = $('#nm'), ct = $('#ct');
+  let mode = 'ring', cur = 0, pos = 0, goal = 0, y = 0, ty = 0, lock = 0, raf = 0, last = 0, shown = -1, vidOn = null, wheelBlock = 0;
+  const T = (x, yy, z, r, s) => `translate3d(${x.toFixed(1)}px,${yy}px,${z.toFixed(1)}px) rotateY(${r.toFixed(2)}deg) scale(${s})`;
+  const ringT = k => { const a = k * RAD; return T(RR * Math.sin(a), -46, -RR * (1 - Math.cos(a)), -a * 57.29578, .5); };
+  const openT = k => T(k * SIDE, 0, 0, 0, 1);
+  const vis = (p, on) => { if (p._v !== on) { p._v = on; p.classList.toggle('gone', !on); } };
+  const snap = (p, tr, op) => { p.style.transition = 'none'; p.style.transform = tr; if (op != null) p.style.opacity = op; p.getBoundingClientRect(); p.style.transition = ''; };
+
+  const ringApply = () => pans.forEach((p, i) => { const k = i - pos, a = Math.abs(k);
+    if (a > 2.3) return vis(p, false);
+    vis(p, true); p.style.transform = ringT(k); p.style.opacity = clamp(1 - a * .45, 0, 1).toFixed(3); p.style.zIndex = 20 - Math.round(a * 4); });
+
+  const label = () => { const i = mode === 'ring' ? Math.round(clamp(pos, 0, N - 1)) : cur;
+    if (i !== shown) { shown = i; nm.textContent = NAMES[i]; ct.textContent = `${String(i + 1).padStart(2, '0')} of ${N}`; $('#bn').textContent = NAMES[i];
+      nm.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,.8,.2,1)' }); }
+    const v = i === 0; if (v !== vidOn) { vidOn = v; v ? video.play().catch(() => {}) : video.pause(); } };
+  const updBar = () => { const down = ty > DH / 2; $('#bdl').textContent = down ? 'Slide' : 'Detail'; $('#bd').classList.toggle('up', down); if (mode !== 'open') bar.classList.remove('on'); };
+
+  let dragging = false;
+  const tick = now => { const dt = last ? Math.min(50, now - last) : 16; last = now; let on = false;
+    if (mode === 'ring' && !lock) { const d = goal - pos; if (Math.abs(d) > .0008) { pos += d * (1 - Math.exp(-dt / 120)); on = true; } else pos = goal; ringApply(); label(); }
+    if (mode === 'open') { const d = ty - y; if (Math.abs(d) > .4) { y += d * (1 - Math.exp(-dt / 110)); on = true; } else y = ty; pans[cur]._in.style.transform = `translate3d(0,${(-y).toFixed(1)}px,0)`; }
+    raf = on || dragging ? requestAnimationFrame(tick) : 0; if (!raf) last = 0; };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const ringTo = v => { goal = clamp(v, 0, N - 1); kick(); };
+  const scrollTo = v => { ty = clamp(v, 0, DET[cur] ? DH : 0); kick(); updBar(); };
+
+  /* slides that played a build are put back to their finished look once they are off screen */
+  const dirty = new Set(); let tidyT = 0;
+  const tidy = () => pans.forEach((p, i) => { if (i === cur) return; p._in.style.transform = ''; if (dirty.has(i)) { dirty.delete(i); instant(p, () => S[i].done()); } });
+  const settleOpen = () => { clearTimeout(tidyT); tidyT = setTimeout(() => { if (mode !== 'open') return; tidy(); pans.forEach((p, i) => { if (i !== cur) vis(p, false); }); }, 950); };
+  const play = i => { clear(); dirty.add(i); S[i].play(); };
+
+  const openSlide = (i, build) => { if (lock || mode === 'open') return;
+    mode = 'open'; cur = i; pos = goal = i; y = ty = 0; wheelBlock = performance.now() + 700;
+    const p = pans[i]; if (!p._v) { vis(p, true); snap(p, ringT(0), 1); }
+    ring.classList.add('tw', 'isopen'); chrome.classList.add('off');
+    pans.forEach((q, j) => { const k = j - i; q.classList.toggle('open', k === 0); if (q._v) { q.style.transform = openT(clamp(k, -1, 1)); q.style.zIndex = k ? 5 : 6; } });
+    p.style.opacity = 1; label(); updBar(); settleOpen();
+    if (build) play(i); };
+
+  const go = d => { if (mode !== 'open') return; const n = cur + d;
+    if (n < 0 || n >= N) { pans[cur].animate([{ transform: openT(0) }, { transform: T(-d * 46, 0, 0, 0, 1) }, { transform: openT(0) }], { duration: 460, easing: 'ease-out' }); return; }
+    const p = pans[n], was = p._v;
+    play(n);                                                         // reset its content while it is still off screen, then build
+    if (!was) { vis(p, true); snap(p, openT(d), 1); } else p.style.opacity = 1;
+    pans[cur].classList.remove('open'); p.classList.add('open');
+    pans.forEach((q, i) => { if (i !== n && q._v) { q.style.transform = openT(Math.sign(i - n)); q.style.zIndex = 5; } });
+    p.style.transform = openT(0); p.style.zIndex = 6;
+    cur = n; pos = goal = n; y = ty = 0; p._in.style.transform = ''; label(); updBar(); settleOpen(); };
+
+  const toRing = () => { if (mode !== 'open') return; clear(); clearTimeout(tidyT);
+    const p = pans[cur]; dirty.delete(cur); S[cur].done(); tidy();
+    p._in.classList.add('back'); p._in.style.transform = 'translate3d(0,0,0)'; y = ty = 0;
+    mode = 'ring'; lock = 1; p.classList.remove('open'); ring.classList.remove('isopen'); chrome.classList.remove('off');
+    pans.forEach((q, i) => { const k = i - cur; if (i !== cur && Math.abs(k) <= 2.3 && !q._v) { vis(q, true); snap(q, openT(Math.sign(k)), 0); } });
+    pos = goal = cur; ringApply(); label(); updBar(); wheelBlock = performance.now() + 700;
+    setTimeout(() => { ring.classList.remove('tw'); p._in.classList.remove('back'); lock = 0; }, 930); };
+
+  /* ---------------- input ---------------- */
+  let settle = 0, lastD = 0, hx = 0, hxT = 0, swiped = false;
+  addEventListener('wheel', e => { e.preventDefault(); const now = performance.now(); if (lock || now < wheelBlock) return;
+    const f = e.deltaMode === 1 ? 40 : 1, dx = e.deltaX * f, dy = e.deltaY * f;
+    if (mode === 'ring') { const d = Math.abs(dx) > Math.abs(dy) ? dx : dy; lastD = d; ringTo(goal + d / 560);
+      clearTimeout(settle); settle = setTimeout(() => ringTo(Math.round(goal + .22 * Math.sign(lastD))), 150); return; }
+    if (Math.abs(dx) > Math.abs(dy) * 1.2) {                        // a sideways swipe on an open slide turns the page, once per gesture
+      hx += dx; clearTimeout(hxT); hxT = setTimeout(() => { hx = 0; swiped = false; }, 200);
+      if (!swiped && Math.abs(hx) > 70) { swiped = true; go(Math.sign(hx)); } return; }
+    scrollTo(ty + dy / K); }, { passive: false });
+
+  let dx0 = 0, t0 = 0, moved = 0, vx = 0, lx = 0, lt = 0;
+  stage.addEventListener('pointerdown', e => { if (mode !== 'ring' || lock || e.button) return; dragging = true; moved = 0; dx0 = lx = e.clientX; lt = performance.now(); t0 = goal; vx = 0; kick(); });
+  addEventListener('pointermove', e => { if (!dragging) return; const now = performance.now(); moved = Math.max(moved, Math.abs(e.clientX - dx0)); if (moved > 6) stage.classList.add('drag');
+    vx = .75 * vx + .25 * ((e.clientX - lx) / Math.max(1, now - lt)); lx = e.clientX; lt = now; ringTo(t0 - (e.clientX - dx0) / K / 900); });
+  addEventListener('pointerup', () => { if (!dragging) return; dragging = false; stage.classList.remove('drag'); if (moved > 6) ringTo(Math.round(goal - vx / K * .45)); });
+
+  pans.forEach((p, i) => p.addEventListener('click', () => { if (moved > 6 || mode !== 'ring' || lock) return;
+    if (i === Math.round(pos) && Math.abs(pos - i) < .3) openSlide(i, false); else ringTo(i); }));
+
+  let barT = 0; const hideBar = () => { if (bar.matches(':hover')) barT = setTimeout(hideBar, 1200); else bar.classList.remove('on'); };
+  addEventListener('mousemove', () => { if (mode !== 'open') return; bar.classList.add('on'); clearTimeout(barT); barT = setTimeout(hideBar, 2200); });
+  $('#bp').onclick = () => go(-1); $('#bx').onclick = () => go(1); $('#bc').onclick = () => toRing(); $('#bd').onclick = () => scrollTo(ty > DH / 2 ? 0 : DH);
+
+  addEventListener('keydown', e => { const k = e.key;
+    if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); return; }
+    if ([' ', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp'].includes(k)) e.preventDefault();
+    if (e.repeat || lock) return;
+    if (mode === 'ring') {
+      if (k === 'ArrowRight' || k === 'PageDown') ringTo(Math.round(goal) + 1);
+      else if (k === 'ArrowLeft' || k === 'PageUp') ringTo(Math.round(goal) - 1);
+      else if (k === 'Enter' || k === ' ' || k === 'ArrowDown') openSlide(Math.round(goal), false);
+      return; }
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) go(1);
+    else if (k === 'ArrowLeft' || k === 'PageUp') go(-1);
+    else if (k === 'ArrowDown') scrollTo(DH);
+    else if (k === 'ArrowUp') scrollTo(0);
+    else if (k === 'Escape' || k === 'o' || k === 'O') toRing();
+    else if (k === 'r' || k === 'R') { scrollTo(0); play(cur); } });
+
+  /* ---------------- start: #n opens slide n, #nd its detail ---------------- */
+  S.forEach(s => s.done());
+  const hm = location.hash.match(/^#(\d+)(d?)/), start = hm ? clamp(+hm[1] - 1, 0, N - 1) : 0;
+  stage.classList.add('noanim'); pos = goal = start; ringApply(); label();
+  if (hm) { openSlide(start, false); if (hm[2]) { y = ty = DH; pans[start]._in.style.transform = `translate3d(0,${-DH}px,0)`; updBar(); } }
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('noanim')));
+})();
+</script>
+</body>
+</html>
