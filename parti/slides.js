@@ -85,8 +85,9 @@
         if (i) el('hr fd', `left:${x0 + 28}px;width:796px;top:${y - step / 2 + 4}px;background:rgba(255,255,255,.06)`, '', p, 600);
         lk(el('t a', `left:${x0 + 28}px;top:${y - 18}px;font:500 21px/1 var(--f);color:var(--white)`, n, p, t), g);
         lk(el('t fd', `left:${x0 + 28}px;top:${y + 10}px;width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 16px/1.2 var(--f);color:var(--grey)`, d, p, t + 80), g);
-        lk(el('ib gx', `left:${x0 + 236}px;top:${y - 8}px;width:${w * 9}px;height:14px;margin-top:-7px;background:${col}`, '', p, t + 120), g);
-        lk(cnt(el('t vl fd', `left:${x0 + 236 + w * 9 + 12}px;top:${y - 18}px`, w + '%', p, t + 400)), g);
+        /* 1 dot = 1% of the weight, two rows, filled left to right */
+        for (let j = 0; j < w; j++) lk(el('fd', `position:absolute;left:${x0 + 236 + Math.floor(j / 2) * 13}px;top:${y - 19 + (j % 2) * 13}px;width:10px;height:10px;border-radius:50%;background:${col}`, '', p, t + 120 + j * 14), g);
+        lk(cnt(el('t vl fd', `left:${x0 + 236 + Math.ceil(w / 2) * 13 + 10}px;top:${y - 18}px`, w + '%', p, t + 400)), g);
         lk(el('t fd', `left:${x0 + 824}px;top:${y - 22}px;transform:translateX(-100%)`, `<span class="chip ${chip}" style="font-size:15px;padding:6px 11px">${e}</span>`, p, t + 300), g); }); });
     link(p);
     el('hr fd', 'left:124px;width:796px;top:928px', '', p, 2800);
@@ -120,7 +121,7 @@
     const LVL = ['Behind', 'At par', 'Ahead', 'Clear lead'];
     VC.forEach(([a, v, num, txt], i) => { const x = 96 + i * (W + Gp), t = 450 + i * 200, hot = v === 3, bad = v === 0;
       el('chev fd' + (hot ? ' on' : bad ? ' bad' : ''), `left:${x}px;top:456px;width:${W + 14}px;font-size:16px;letter-spacing:.1em;padding-left:30px`, a, p, t);
-      const c = kc(p, x, 516, W, 124, t + 100, hot ? 'hl' : '');
+      const c = lk(kc(p, x, 516, W, 124, t + 100, hot ? 'hl' : ''), ['c1', 'c1', 'c1', 'c2', 'c3'][i]);
       tx(c, 'right:18px;top:18px', `<span class="chip ${hot ? 'g' : bad ? 'o' : 'n'}" style="font-size:14px;padding:6px 11px">${LVL[v]}</span>`, t + 200, 'fd');
       const nn = tx(c, `left:22px;top:20px;font:600 42px/1 var(--f);letter-spacing:-.035em;color:${bad ? 'var(--copper)' : hot ? 'var(--se)' : 'var(--white)'}`, num, t + 300); if (!/#|M/.test(num)) cnt(nn);
       tx(c, 'left:22px;top:80px;width:290px;white-space:normal;font:400 17px/1.3 var(--f);color:var(--mid)', txt, t + 350, 'a'); });
@@ -135,15 +136,41 @@
       tx(sp, `left:${x}px;top:11px;font:500 15px/1 var(--f);color:var(--grey)`, h + ` <span style="color:${lv === 'Ahead' ? '#7FE394' : 'var(--dim)'}">· ${lv}</span>`, t, 'fd');
       tx(sp, `left:${x}px;top:35px;font:400 16px/1.1 var(--f);color:var(--mid)`, `<b style="font-weight:600;color:var(--white)">${n}</b> ${d}`, t + 60, 'fd'); });
 
-    /* bottom left: four capabilities, built from the S L O P T M levers */
+    /* bottom left: the operating model as a chip. Six levers (S L O P T M) wired into the four capabilities:
+       each capability needs three levers at once, so a rival cannot copy it piece by piece (after slide 14 of the long deck) */
     const LEV = [['S', 'Suppliers'], ['L', 'Location'], ['O', 'Organisation'], ['P', 'People'], ['T', 'Technology'], ['M', 'Mgmt systems']];
     const CAP = [['Connected systems', 'SPT'], ['Resilient regional supply chain', 'SLM'], ['Reach through ~1M partners', 'LOP'], ['Lifecycle services', 'LPT']];
-    const cl = kc(p, 96, 724, 852, 280, 1600); kh(cl, 'Four capabilities', 'operating-model levers');
-    CAP.forEach(([n, l], i) => { const y = 62 + i * 44, t = 1750 + i * 150;
-      tx(cl, `left:24px;top:${y}px;font:500 20px/1.2 var(--f)`, n, t, 'a');
-      LEV.forEach(([k], j) => { const on = l.includes(k);
-        tx(cl, `left:${560 + j * 44}px;top:${y - 3}px;width:34px;height:30px;border-radius:7px;text-align:center;font:600 16px/30px var(--f);${on ? 'background:rgba(61,205,88,.2);color:#7FE394' : 'background:rgba(255,255,255,.04);color:var(--dim)'}`, k, t + 80 + j * 30, 'fd'); }); });
-    tx(cl, 'left:24px;top:244px;width:804px;white-space:normal;font:400 15px/1.3 var(--f);color:var(--dim)', LEV.map(([k, n]) => `<b style="color:var(--grey);font-weight:600">${k}</b> ${n}`).join(' · '), 2500, 'fd');
+    console.assert(CAP.every(c => c[1].length === 3) && LEV.every(([k]) => CAP.some(c => c[1].includes(k))), 'chip: three levers per capability, every lever used');
+    { const s = svgIn(p), CX0 = 308, CX1 = 736, TOP = 724, BOT = 1004, RY = j => 764 + j * 58, RH = 50, rcy = j => RY(j) + RH / 2;
+      const LANE = { S0: 0, L1: 1, S1: 2, L2: 3, L3: 4, O2: 5, P0: 0, M1: 1, P2: 2, T0: 3, P3: 4, T3: 5 };
+      el('fd', `position:absolute;left:${CX0}px;top:${TOP + 8}px;width:${CX1 - CX0}px;height:${BOT - TOP - 8}px;border-radius:16px;background:#040706;box-shadow:0 26px 70px rgba(0,0,0,.6),0 0 90px rgba(61,205,88,.12)`, '', p, 1550);
+      const pk = el('a', `position:absolute;left:${CX0}px;top:${TOP}px;width:${CX1 - CX0}px;height:${BOT - TOP}px;border-radius:16px;background:linear-gradient(160deg,#1A241F,#0C1210 55%);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)`, '', p, 1600);
+      tx(pk, 'left:16px;top:11px', '<img src="media/se-emblem.png" alt="" style="width:20px;height:20px;display:block">', 1650, 'fd');
+      tx(pk, 'left:44px;top:14px;font:600 14px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--white)', 'Four capabilities', 1650, 'fd');
+      tx(pk, 'right:16px;top:15px;font:400 14px/1 var(--f);color:var(--dim)', 'point at one', 1700, 'fd');
+      el('fd', `position:absolute;left:${CX0 + 10}px;top:${RY(0) - 8}px;width:${CX1 - CX0 - 20}px;height:${4 * 58 + 6}px;border-radius:10px;border:1px solid rgba(61,205,88,.3);background:repeating-linear-gradient(90deg,rgba(61,205,88,.05) 0 1px,transparent 1px 13px),rgba(6,10,8,.6)`, '', p, 1700);
+      CAP.forEach(([n, ls], j) => { const t = 1800 + j * 130, lv = [...ls].map(x => 'l' + x).join(' ');
+        const r = lk(el('a', `position:absolute;left:${CX0 + 18}px;top:${RY(j)}px;width:${CX1 - CX0 - 36}px;height:${RH}px;border-radius:8px;background:rgba(11,17,14,.92);border:1px solid rgba(61,205,88,.28)`, '', p, t), `c${j} ${lv}`, `c${j}`);
+        tx(r, 'left:14px;top:16px;font:500 18px/1 var(--f);color:var(--white)', n, t);
+        tx(r, 'right:14px;top:18px;font:600 14px/1 var(--f);letter-spacing:.22em;color:#7FE394', ls.split('').join(' '), t + 80, 'fd'); });
+      /* traces: orthogonal, one lane each, so no two cross on the same column */
+      const side = {}; LEV.forEach(([c], i) => CAP.forEach((o, j) => { if (o[1].includes(c)) (side[(i < 3 ? 'L' : 'R') + j] = side[(i < 3 ? 'L' : 'R') + j] || []).push(c); }));
+      let n = 0;
+      LEV.forEach(([c, nm], i) => { const left = i < 3, x = left ? 96 : 808, y = TOP + (i % 3) * 98, links = CAP.map(o => o[1].includes(c)), k = links.filter(Boolean).length, strong = k === 3, t = 2400 + i * 110;
+        const cs = links.map((on, j) => on ? 'c' + j : '').filter(Boolean).join(' ');
+        const card = lk(kc(p, x, y, 140, 84, t, strong ? 'hl' : ''), `l${c} ${cs}`, `l${c}`);
+        tx(card, 'left:14px;top:12px;font:600 26px/1 var(--f);color:var(--se)', c, t);
+        tx(card, `right:14px;top:16px;font:600 16px/1 var(--f);color:${strong ? 'var(--se)' : 'var(--grey)'}`, '×' + k, t + 80, 'fd');
+        tx(card, 'left:14px;top:52px;font:400 15px/1 var(--f);color:var(--mid)', nm, t + 40, 'fd');
+        links.map((on, j) => on ? j : -1).filter(j => j >= 0).forEach((j, m) => { const g = side[(left ? 'L' : 'R') + j], q = g.indexOf(c);
+          const sx = left ? 236 : 808, sy = y + 42 + (m - (k - 1) / 2) * 12, ex = left ? CX0 : CX1, ey = rcy(j) + (q - (g.length - 1) / 2) * 12, dir = left ? 1 : -1;
+          const xb = left ? 298 - LANE[c + j] * 10 : 746 + LANE[c + j] * 10, dy = ey - sy, r = Math.min(5, Math.abs(dy) / 2), sg = Math.sign(dy) || 1, tt = 2900 + n++ * 60, key = `l${c} c${j}`;
+          const col = strong ? '#3DCD58' : 'rgba(255,255,255,.45)';
+          lk(mk('path', { class: 'dw', d: `M${sx},${sy} H${xb - dir * r} L${xb},${sy + sg * r} V${ey - sg * r} L${xb + dir * r},${ey} H${ex}`, pathLength: 100, fill: 'none', stroke: col, 'stroke-width': strong ? 2.5 : 1.6, 'stroke-linejoin': 'round', 'data-t': tt }, s), key, '');
+          lk(mk('circle', { class: 'fd', cx: sx, cy: sy, r: 3, fill: col, 'data-t': tt }, s), key, '');
+          lk(mk('rect', { class: 'fd', x: left ? ex - 9 : ex + 1, y: ey - 2.5, width: 8, height: 5, rx: 1, fill: col, 'data-t': tt + 400 }, s), key, ''); }); });
+      link(p);
+      console.assert(n === 12, 'chip: twelve links'); }
 
     /* bottom right: relevance vs strength, the two gaps in copper, and the evidence behind them */
     const RS = [['Installed base', 10, 9], ['Partner network', 9, 9], ['Lifecycle services', 9, 4], ['Pricing discipline', 7, 3]];
@@ -195,17 +222,31 @@
       ['0', 'Removed', [], 'Every H1 and H2 priority strongly moves at least one 2030 target.', 'var(--dim)', 'n'],
       ['1', 'Added', ['E5'], 'Nobody owned learning and growth: skills get their own priority.', 'var(--se)', 'g']];
     console.assert(DEC.reduce((s, d) => s + d[2].length, 0) === 8 && DEC.every(d => +d[0] === d[2].length), 'eight priorities, one decision each');
+    /* left: the impact matrix behind the review (slide 28 of the long deck), on the measures the ambition column shows.
+       Harvey balls 0–4, group assessment; green = strongest push of the seven, copper = no priority above ½ before the review */
+    const MS = [['Adj. EBITA<br>margin', 'a0'], ['Software &amp;<br>services share', 'a1'], ['Employees<br>upskilled', 'a2'], ['Young people<br>trained', 'a2']];
+    const PRI9 = [['SP1', 'Integrated solutions, margins', [4, 1, 0, 0], 'Modified'], ['SP2', 'Efficiency &amp; circular services', [3, 4, 1, 1], 'Modified'],
+      ['SP3', 'Smart energy for communities', [0, 1, 0, 2], 'Retained'], ['E1', 'Lifecycle services', [2, 3, 2, 1], 'Modified'], ['E2', 'Connected software &amp; data', [2, 3, 2, 0], 'Retained'],
+      ['E3', 'Regional supply chain', [3, 0, 0, 0], 'Modified'], ['E4', 'Partner-led reach', [2, 2, 1, 2], 'Retained'], ['E5', 'Skills for electrification', [1, 1, 4, 4], 'Added']];
+    console.assert(DEC.every(([, h, cs]) => cs.every(c => PRI9.find(r => r[0] === c)[3] === h)) && PRI9.length === 8, 'matrix decisions match the decision counts');
+    const MX = MS.map((_, c) => Math.max(...PRI9.slice(0, 7).map(r => r[2][c])));
+    console.assert(MX.join() === '4,4,2,2', 'before the review, learning & growth has no push above ½: the gap E5 closes');
+    const CX = c => 540 + c * 112, RY = r => r < 7 ? 612 + r * 46 : 960, DK = { Retained: 'n', Modified: 'gs', Added: 'g' };
+    tx(p, 'left:124px;top:552px;font:400 15px/1.3 var(--f);color:var(--grey)', 'Impact by 2030<br><span style="color:var(--dim)">○ none &nbsp;● main driver</span>', 600, 'fd');
+    MS.forEach(([m, a], c) => lk(tx(p, `left:${CX(c) - 56}px;top:548px;width:112px;text-align:center;white-space:normal;font:500 15px/1.25 var(--f);color:${MX[c] < 3 ? 'var(--copper)' : 'var(--white)'}`, m, 600 + c * 80, 'fd'), `m${c}`));
+    tx(p, 'left:1068px;top:556px;transform:translateX(-100%);font:500 15px/1 var(--f);color:var(--white)', 'Decision', 900, 'fd');
     link(p);
-    DEC.forEach(([n, h, cs, why, col, k], i) => { const y = 540 + i * 112, t = 700 + i * 300, g = ['d' + i, ...cs].join(' ');
-      if (i) el('hr fd', `left:124px;width:944px;top:${y - 22}px`, '', p, 600);
-      lk(el('t a', `left:124px;top:${y - 4}px;font:600 64px/1 var(--f);letter-spacing:-.04em;color:${col}`, n, p, t), g);
-      lk(el('t a', `left:214px;top:${y}px;font:500 25px/1 var(--f);color:var(--white)`, h, p, t + 80), g);
-      lk(el('t a', `left:214px;top:${y + 38}px;font:400 18px/1.3 var(--f);color:var(--grey)`, why, p, t + 160), g);
-      lk(el('t fd', `left:1068px;top:${y - 2}px;transform:translateX(-100%);display:flex;gap:6px`, cs.length ? cs.map(c => pc(c, k)).join('') : '<span style="font:400 18px/1 var(--f);color:var(--dim)">none</span>', p, t + 240), g); });
+    PRI9.forEach(([code, name, v, d], r) => { const y = RY(r), t = 1000 + r * 140, add = d === 'Added', amb = [['SP1', 'E3'], ['SP2', 'E1', 'E2'], ['E5']].map((cs, i) => cs.includes(code) ? 'a' + i : '').filter(Boolean);
+      const g = [code, 'd' + DEC.findIndex(x => x[1] === d), ...amb].join(' ');
+      if (r === 7) el('hr fd', `left:124px;width:944px;top:${y - 30}px;height:0;background:none;border-top:1.5px dashed rgba(61,205,88,.6)`, '', p, t);
+      else if (r) el('hr fd', `left:124px;width:944px;top:${y - 23}px;background:rgba(255,255,255,.06)`, '', p, 600);
+      lk(tx(p, `left:124px;top:${y - 14}px;font:400 18px/1.2 var(--f);color:${add ? 'var(--se)' : 'var(--mid)'};white-space:nowrap`, `<span class="chip ${code[0] === 'S' || add ? 'g' : 'n'}" style="font-size:13px;padding:4px 8px;margin-right:10px">${code}</span>${name}`, t, 'fd'), g, code);
+      v.forEach((x, c) => lk(el('hb fd' + (x && x === MX[c] ? (MX[c] < 3 ? ' cu' : ' g') : add && x >= 3 ? ' g' : ''), `left:${CX(c)}px;top:${y}px;--v:${x}`, '', p, t + 60 + c * 40), `${g} m${c}`, code));
+      lk(tx(p, `left:1068px;top:${y - 14}px;transform:translateX(-100%)`, `<span class="chip ${DK[d]}" style="font-size:14px;padding:5px 10px">${d}</span>`, t + 220, 'fd'), g, 'd' + DEC.findIndex(x => x[1] === d)); });
     [['Adj. EBITA margin', '18.7% → ≈21.2%', ['SP1', 'E3'], 'protect pricing and pass costs through'],
       ['Software &amp; services share', '19% → ~25%', ['SP2', 'E1', 'E2'], 'service the installed base on one platform'],
       ['Young people trained', '1.4M → 3M', ['E5'], 'and employees upskilled each year 31% → 100%']]
-      .forEach(([h, v, cs, d], i) => { const y = 536 + i * 150, t = 2000 + i * 300, g = ['a' + i, ...cs].join(' ');
+      .forEach(([h, v, cs, d], i) => { const y = 536 + i * 150, t = 2400 + i * 300, g = ['a' + i, ...cs, ...[['m0'], ['m1'], ['m2', 'm3']][i]].join(' ');
         if (i) el('hr fd', `left:1148px;width:648px;top:${y - 24}px`, '', p, 1900);
         lk(el('t a', `left:1148px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, h, p, t), g);
         lk(el('t a', `left:1148px;top:${y + 32}px;font:600 40px/1 var(--f);letter-spacing:-.03em;color:var(--se)`, v, p, t + 100), g);
