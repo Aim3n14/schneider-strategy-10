@@ -303,6 +303,12 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01s!important;animation:none!important}}
 /* 10-slide presentation: no detail pages, so no Detail button */
 #bar .bd{display:none}
+/* point at an item: what belongs with it stays lit, the rest steps back (filter, so the build's opacity is untouched) */
+[data-g]{transition:opacity .7s var(--ease),transform .8s var(--ease),filter .25s ease}
+.gx[data-g]{transition:transform 1.1s var(--ease),filter .25s ease}
+.lk [data-g]:not(.on){filter:opacity(.22)}
+.lk .mc.on{border-color:rgba(61,205,88,.75)}
+[data-k]{cursor:default}
 </style>
 </head>
 <body>
@@ -473,7 +479,15 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
   const G = v => `<b style="color:var(--se);font-weight:600">${v}</b>`;
   const C = v => `<b style="color:var(--copper);font-weight:600">${v}</b>`;
   const owner = w => `<span class="chip ${w === 'Company' ? 'gs' : 'n'}" style="font-size:13px;padding:5px 9px;margin-left:10px;vertical-align:1px">${w}</span>`;
-  const pc = (c, k = 'gs') => `<span class="chip ${k}" style="font-size:14px;padding:5px 10px">${c}</span>`;
+  const pc = (c, k = 'gs') => `<span class="chip ${k}" data-k="${c}" style="font-size:14px;padding:5px 10px">${c}</span>`;
+  /* point at an item: what belongs with it (data-g shares a key with its data-k) stays lit, the rest steps back */
+  const lk = (e, g, k = g) => { e.dataset.g = g; e.dataset.k = k; return e; };
+  const link = p => {
+    p.addEventListener('mouseover', e => { const s = e.target.closest('[data-k]'); if (!s || !p.contains(s)) return; const ks = s.dataset.k.split(' ');
+      p.classList.add('lk'); $$('[data-g]', p).forEach(x => x.classList.toggle('on', x.dataset.g.split(' ').some(g => ks.includes(g)))); });
+    p.addEventListener('mouseout', e => { const s = e.target.closest('[data-k]'); if (!s || (e.relatedTarget && s.contains(e.relatedTarget))) return; p.classList.remove('lk'); }); };
+  /* numbers count up when they appear: the format keeps the sign and unit, only the digits move */
+  const cnt = e => { const m = e.textContent.match(/\d+(\.\d+)?/); e.dataset.to = m[0]; e.dataset.dec = m[1] ? m[1].length - 1 : 0; e.dataset.fmt = e.textContent.replace(m[0], '{}'); return e; };
 
   /* ---------------- slide 3: an industry that creates value, and the best return in it ---------------- */
   { const p = pans[2], Z = 470, U = 18, X = v => Z + v * U;
@@ -509,18 +523,26 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
       [['Equip AI factories', '800V DC designs, NVIDIA', 'g'], ['Grid software', 'AiDASH, $350m', 'b'], ['AI model for energy', 'for operators, CMD 2025', 'o']],
       [['Home EV chargers', 'EVlink, Wiser', 'o'], ['Home batteries', 'eStar JV', 'o'], ['Unrelated businesses', '€1–1.5bn sales to divest', 'n']]];
     const MROW = [['Current customers', 'data centres, buildings, industry'], ['Adjacent customers', 'AI factories, power utilities'], ['New customers', 'European households']];
-    ['Current offers', 'Related offers', 'New offers'].forEach((h, j) => el('t ax fd', `left:${X0 + j * CW + 4}px;top:526px`, h, p, 600));
-    MROW.forEach(([h, d], i) => el('t a', `left:124px;top:${Y0 + i * CH + 22}px;width:206px;white-space:normal;font:500 20px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;margin-top:6px;font:400 16px/1.25 var(--f);color:var(--grey)">${d}</span>`, p, 650 + i * 80));
-    MM.forEach((row, i) => row.forEach(([t, d, s], j) => el('mc a ' + s, `left:${X0 + j * CW}px;top:${Y0 + i * CH}px;width:${CW - 12}px;height:${CH - 12}px`, `<b>${t}</b><span>${d}</span>`, p, 900 + (i + j) * 220)));
+    link(p);
+    ['Current offers', 'Related offers', 'New offers'].forEach((h, j) => lk(el('t ax fd', `left:${X0 + j * CW + 4}px;top:526px`, h, p, 600), 'c' + j, `c${j} C${j}`));
+    MROW.forEach(([h, d], i) => lk(el('t a', `left:124px;top:${Y0 + i * CH + 22}px;width:206px;white-space:normal;font:500 20px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;margin-top:6px;font:400 16px/1.25 var(--f);color:var(--grey)">${d}</span>`, p, 650 + i * 80), 'r' + i, `r${i} R${i}`));
+    MM.forEach((row, i) => row.forEach(([t, d, s], j) => lk(el('mc a ' + s, `left:${X0 + j * CW}px;top:${Y0 + i * CH}px;width:${CW - 12}px;height:${CH - 12}px`, `<b>${t}</b><span>${d}</span>`, p, 900 + (i + j) * 220),
+      `x${i}${j} R${i} C${j} s${s}`, `x${i}${j} r${i} c${j}`)));
     el('t sm fd', 'left:124px;top:950px;display:flex;align-items:center;gap:34px',
-      [['g', 'Growing today'], ['b', 'Acquisition-led expansion'], ['', 'Option'], ['n', 'Outside scope']].map(([s, l]) => `<span style="display:flex;align-items:center;gap:10px"><i class="mcs ${s}" style="${s === 'n' ? 'border-style:dashed' : ''}"></i>${l}</span>`).join(''), p, 2200);
+      [['g', 'Growing today'], ['b', 'Acquisition-led expansion'], ['', 'Option'], ['n', 'Outside scope']].map(([s, l]) => `<span data-k="s${s || 'o'}" style="display:flex;align-items:center;gap:10px"><i class="mcs ${s}" style="${s === 'n' ? 'border-style:dashed' : ''}"></i>${l}</span>`).join(''), p, 2200);
     const box = $$('.box', p)[1];
-    el('t fd', 'left:28px;top:304px;font:600 15px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--se)', 'Level of ambition · 2030', box, 2900);
-    [['Organic growth', '+8.9%', '+7–10% a year'], ['Adj. EBITA margin', '18.7%', '≈21.2%'], ['Software &amp; services share', '19% (~€7.6bn)', '~25%'], ['ROCE', '15.1%', '15–20%', 'long term']]
-      .forEach(([n, a, b, note], i) => { const y = 346 + i * 48, t = 3000 + i * 140;
+    el('t fd', 'left:28px;top:302px;font:600 15px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--se)', 'Level of ambition · 2030', box, 2900);
+    el('t fd', 'right:28px;top:302px;font:400 14px/1 var(--f);color:var(--dim)', '● today &nbsp;<span style="color:var(--se)">▬</span> target · scale 0–30%', box, 2900);
+    const AX = v => 28 + v * 548 / 30;
+    [['Organic growth', '+8.9%', '+7–10% a year', '', 8.9, 7, 10], ['Adj. EBITA margin', '18.7%', '≈21.2%', '', 18.7, 18.7, 21.2],
+      ['Software &amp; services share', '19% (~€7.6bn)', '~25%', '', 19, 19, 25], ['ROCE', '15.1%', '15–20%', 'long term', 15.1, 15, 20]]
+      .forEach(([n, a, b, note, now, lo, hi], i) => { const y = 334 + i * 52, t = 3000 + i * 160;
         if (i) el('hr fd', `left:28px;right:28px;top:${y - 14}px;background:rgba(255,255,255,.06)`, '', box, t);
         el('t a', `left:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--mid)`, n, box, t);
-        el('t a', `right:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, `${a} <span style="color:var(--dim)">→</span> ${G(b)}` + (note ? ` <span style="font-size:15px;color:var(--dim)">${note}</span>` : ''), box, t + 60); }); }
+        el('t a', `right:28px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, `${a} <span style="color:var(--dim)">→</span> ${G(b)}` + (note ? ` <span style="font-size:15px;color:var(--dim)">${note}</span>` : ''), box, t + 60);
+        el('fd', `position:absolute;left:28px;width:548px;top:${y + 28}px;height:4px;border-radius:2px;background:rgba(255,255,255,.08)`, '', box, t + 100);
+        el('gx', `position:absolute;left:${AX(lo)}px;width:${AX(hi) - AX(lo)}px;top:${y + 28}px;height:4px;border-radius:2px;background:var(--se)`, '', box, t + 500);
+        el('fd', `position:absolute;left:${AX(now) - 5}px;top:${y + 25}px;width:10px;height:10px;border-radius:50%;background:var(--white)`, '', box, t + 250); }); }
 
   /* ---------------- slide 5: PESTEL and five forces, weights from the group ---------------- */
   { const p = pans[4];
@@ -536,17 +558,18 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
       'High −': ['var(--copper)', 'o'], 'Medium −': ['rgba(201,138,75,.55)', 'o'], 'Low −': ['rgba(255,255,255,.26)', 'n'] };
     [[PE, 96, 'pestel'], [PO, 972, 'porter']].forEach(([rows, x0, k], s) => {
       const step = k === 'pestel' ? 64 : 76, y0 = k === 'pestel' ? 548 : 556;
-      rows.forEach(([n, w, d, e], i) => { const y = y0 + i * step, t = 700 + s * 900 + i * 130, [col, chip] = EFF[e];
+      rows.forEach(([n, w, d, e], i) => { const y = y0 + i * step, t = 700 + s * 900 + i * 130, [col, chip] = EFF[e], g = 'f' + s + i;
         if (i) el('hr fd', `left:${x0 + 28}px;width:796px;top:${y - step / 2 + 4}px;background:rgba(255,255,255,.06)`, '', p, 600);
-        el('t a', `left:${x0 + 28}px;top:${y - 18}px;font:500 21px/1 var(--f);color:var(--white)`, n, p, t);
-        el('t fd', `left:${x0 + 28}px;top:${y + 10}px;width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 16px/1.2 var(--f);color:var(--grey)`, d, p, t + 80);
-        el('ib gx', `left:${x0 + 236}px;top:${y - 8}px;width:${w * 9}px;height:14px;margin-top:-7px;background:${col}`, '', p, t + 120);
-        el('t vl fd', `left:${x0 + 236 + w * 9 + 12}px;top:${y - 18}px`, w + '%', p, t + 400);
-        el('t fd', `left:${x0 + 824}px;top:${y - 22}px;transform:translateX(-100%)`, `<span class="chip ${chip}" style="font-size:15px;padding:6px 11px">${e}</span>`, p, t + 300); }); });
+        lk(el('t a', `left:${x0 + 28}px;top:${y - 18}px;font:500 21px/1 var(--f);color:var(--white)`, n, p, t), g);
+        lk(el('t fd', `left:${x0 + 28}px;top:${y + 10}px;width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 16px/1.2 var(--f);color:var(--grey)`, d, p, t + 80), g);
+        lk(el('ib gx', `left:${x0 + 236}px;top:${y - 8}px;width:${w * 9}px;height:14px;margin-top:-7px;background:${col}`, '', p, t + 120), g);
+        lk(cnt(el('t vl fd', `left:${x0 + 236 + w * 9 + 12}px;top:${y - 18}px`, w + '%', p, t + 400)), g);
+        lk(el('t fd', `left:${x0 + 824}px;top:${y - 22}px;transform:translateX(-100%)`, `<span class="chip ${chip}" style="font-size:15px;padding:6px 11px">${e}</span>`, p, t + 300), g); }); });
+    link(p);
     el('hr fd', 'left:124px;width:796px;top:928px', '', p, 2800);
-    el('t a', 'left:124px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${G('55%')} of the weight is strongly positive (economic and technology), but rising costs can absorb pricing gains.`, p, 2900);
+    lk(el('t a', 'left:124px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${G('55%')} of the weight is strongly positive (economic and technology), but rising costs can absorb pricing gains.`, p, 2900), 'm0', 'm0 f01 f03');
     el('hr fd', 'left:1000px;width:796px;top:928px', '', p, 2800);
-    el('t a', 'left:1000px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${C('35%')} on rivalry, the biggest pressure: 10 main rivals, 7 of them in data centres, Schneider’s #1 market.`, p, 3100); }
+    lk(el('t a', 'left:1000px;top:946px;width:796px;white-space:normal;font:400 19px/1.35 var(--f);color:var(--mid)', `${C('35%')} on rivalry, the biggest pressure: 10 main rivals, 7 of them in data centres, Schneider’s #1 market.`, p, 3100), 'm1', 'm1 f10'); }
 
   /* ---------------- slide 6: five scenarios ---------------- */
   { const p = pans[5];
@@ -556,14 +579,15 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
     console.assert(HL.filter(h => h[3]).length === 2, 'two scenarios lift volume, three put pricing at risk');
     [['Signal', 204], ['Scenario', 520]].forEach(([h, x]) => el('t ax fd', `left:${x}px;top:530px`, h, p, 600));
     el('t ax fd', 'left:1796px;top:530px;transform:translateX(-100%)', 'Potential impact', p, 600);
-    HL.forEach(([n, h, d, up], i) => { const y = 600 + i * 80, t = 700 + i * 300, c = up ? 'var(--se)' : 'var(--copper)';
+    link(p);
+    HL.forEach(([n, h, d, up], i) => { const y = 600 + i * 80, t = 700 + i * 300, c = up ? 'var(--se)' : 'var(--copper)', g = `s${i} ${up ? 'up' : 'dn'}`;
       el('hr fd', `left:124px;width:1672px;top:${y - 40}px;${i === 2 ? 'background:rgba(255,255,255,.22)' : ''}`, '', p, 600);
-      el('fd', `position:absolute;left:112px;top:${y - 28}px;width:4px;height:56px;border-radius:2px;background:${c}`, '', p, t);
-      el('t ax a', `left:140px;top:${y - 9}px`, '0' + (i + 1), p, t);
-      el('t big a', `left:204px;top:${y - 23}px;color:${c}`, n, p, t + 80);
-      el('t a', `left:520px;top:${y - 27}px;font:500 25px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;font:400 18px/1.3 var(--f);color:var(--grey)">${d}</span>`, p, t + 160);
-      el('t ry', `left:1796px;top:${y - 16}px;transform:translateX(-100%);--d:${up ? 22 : -22}px;display:flex;align-items:center;gap:16px`,
-        `<span class="chip ${up ? 'gs' : 'o'}" style="font-size:15px;padding:6px 12px">${up ? 'Opportunity' : 'Threat'}</span><span style="font:600 21px/1 var(--f);color:${c}">${up ? 'Volume ↑' : 'Pricing ↓'}</span>`, p, t + 360); }); }
+      lk(el('fd', `position:absolute;left:112px;top:${y - 28}px;width:4px;height:56px;border-radius:2px;background:${c}`, '', p, t), g, 's' + i);
+      lk(el('t ax a', `left:140px;top:${y - 9}px`, '0' + (i + 1), p, t), g, 's' + i);
+      lk(cnt(el('t big a', `left:204px;top:${y - 23}px;color:${c}`, n, p, t + 80)), g, 's' + i);
+      lk(el('t a', `left:520px;top:${y - 27}px;font:500 25px/1.2 var(--f);color:var(--white)`, h + `<span style="display:block;font:400 18px/1.3 var(--f);color:var(--grey)">${d}</span>`, p, t + 160), g, 's' + i);
+      lk(el('t ry', `left:1796px;top:${y - 16}px;transform:translateX(-100%);--d:${up ? 22 : -22}px;display:flex;align-items:center;gap:16px`,
+        `<span class="chip ${up ? 'gs' : 'o'}" style="font-size:15px;padding:6px 12px">${up ? 'Opportunity' : 'Threat'}</span><span style="font:600 21px/1 var(--f);color:${c}">${up ? 'Volume ↑' : 'Pricing ↓'}</span>`, p, t + 360), g, up ? 'up' : 'dn'); }); }
 
   /* ---------------- slide 7: value chain, capabilities, relevance vs strength ---------------- */
   { const p = pans[6], W = 331, Gp = 18;
@@ -575,7 +599,7 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
       el('chev fd' + (hot ? ' on' : bad ? ' bad' : ''), `left:${x}px;top:456px;width:${W + 14}px;font-size:16px;letter-spacing:.1em;padding-left:30px`, a, p, t);
       const c = kc(p, x, 516, W, 124, t + 100, hot ? 'hl' : '');
       tx(c, 'right:18px;top:18px', `<span class="chip ${hot ? 'g' : bad ? 'o' : 'n'}" style="font-size:14px;padding:6px 11px">${LVL[v]}</span>`, t + 200, 'fd');
-      tx(c, `left:22px;top:20px;font:600 42px/1 var(--f);letter-spacing:-.035em;color:${bad ? 'var(--copper)' : hot ? 'var(--se)' : 'var(--white)'}`, num, t + 300);
+      const nn = tx(c, `left:22px;top:20px;font:600 42px/1 var(--f);letter-spacing:-.035em;color:${bad ? 'var(--copper)' : hot ? 'var(--se)' : 'var(--white)'}`, num, t + 300); if (!/#|M/.test(num)) cnt(nn);
       tx(c, 'left:22px;top:80px;width:290px;white-space:normal;font:400 17px/1.3 var(--f);color:var(--mid)', txt, t + 350, 'a'); });
 
     /* support activities: one strip under the primary chain */
@@ -648,33 +672,44 @@ svg.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible
       ['0', 'Removed', [], 'Every H1 and H2 priority strongly moves at least one 2030 target.', 'var(--dim)', 'n'],
       ['1', 'Added', ['E5'], 'Nobody owned learning and growth: skills get their own priority.', 'var(--se)', 'g']];
     console.assert(DEC.reduce((s, d) => s + d[2].length, 0) === 8 && DEC.every(d => +d[0] === d[2].length), 'eight priorities, one decision each');
-    DEC.forEach(([n, h, cs, why, col, k], i) => { const y = 540 + i * 112, t = 700 + i * 300;
+    link(p);
+    DEC.forEach(([n, h, cs, why, col, k], i) => { const y = 540 + i * 112, t = 700 + i * 300, g = ['d' + i, ...cs].join(' ');
       if (i) el('hr fd', `left:124px;width:944px;top:${y - 22}px`, '', p, 600);
-      el('t a', `left:124px;top:${y - 4}px;font:600 64px/1 var(--f);letter-spacing:-.04em;color:${col}`, n, p, t);
-      el('t a', `left:214px;top:${y}px;font:500 25px/1 var(--f);color:var(--white)`, h, p, t + 80);
-      el('t a', `left:214px;top:${y + 38}px;font:400 18px/1.3 var(--f);color:var(--grey)`, why, p, t + 160);
-      el('t fd', `left:1068px;top:${y - 2}px;transform:translateX(-100%);display:flex;gap:6px`, cs.length ? cs.map(c => pc(c, k)).join('') : '<span style="font:400 18px/1 var(--f);color:var(--dim)">none</span>', p, t + 240); });
+      lk(el('t a', `left:124px;top:${y - 4}px;font:600 64px/1 var(--f);letter-spacing:-.04em;color:${col}`, n, p, t), g);
+      lk(el('t a', `left:214px;top:${y}px;font:500 25px/1 var(--f);color:var(--white)`, h, p, t + 80), g);
+      lk(el('t a', `left:214px;top:${y + 38}px;font:400 18px/1.3 var(--f);color:var(--grey)`, why, p, t + 160), g);
+      lk(el('t fd', `left:1068px;top:${y - 2}px;transform:translateX(-100%);display:flex;gap:6px`, cs.length ? cs.map(c => pc(c, k)).join('') : '<span style="font:400 18px/1 var(--f);color:var(--dim)">none</span>', p, t + 240), g); });
     [['Adj. EBITA margin', '18.7% → ≈21.2%', ['SP1', 'E3'], 'protect pricing and pass costs through'],
       ['Software &amp; services share', '19% → ~25%', ['SP2', 'E1', 'E2'], 'service the installed base on one platform'],
       ['Young people trained', '1.4M → 3M', ['E5'], 'and employees upskilled each year 31% → 100%']]
-      .forEach(([h, v, cs, d], i) => { const y = 536 + i * 150, t = 2000 + i * 300;
+      .forEach(([h, v, cs, d], i) => { const y = 536 + i * 150, t = 2000 + i * 300, g = ['a' + i, ...cs].join(' ');
         if (i) el('hr fd', `left:1148px;width:648px;top:${y - 24}px`, '', p, 1900);
-        el('t a', `left:1148px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, h, p, t);
-        el('t a', `left:1148px;top:${y + 32}px;font:600 40px/1 var(--f);letter-spacing:-.03em;color:var(--se)`, v, p, t + 100);
-        el('t fd', `left:1796px;top:${y - 4}px;transform:translateX(-100%);display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 200);
-        el('t a', `left:1148px;top:${y + 86}px;font:400 18px/1.3 var(--f);color:var(--mid)`, d, p, t + 250); }); }
+        lk(el('t a', `left:1148px;top:${y}px;font:400 19px/1 var(--f);color:var(--grey)`, h, p, t), g);
+        lk(el('t a', `left:1148px;top:${y + 32}px;font:600 40px/1 var(--f);letter-spacing:-.03em;color:var(--se)`, v, p, t + 100), g);
+        lk(el('t fd', `left:1796px;top:${y - 4}px;transform:translateX(-100%);display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 200), g);
+        lk(el('t a', `left:1148px;top:${y + 86}px;font:400 18px/1.3 var(--f);color:var(--mid)`, d, p, t + 250), g); }); }
 
   /* ---------------- slide 10: three decisions for now ---------------- */
   { const p = pans[9];
-    [['Pricing', '01', 'Protect pricing', `net price ${G('−€179m → ≥ 0')} by 2028`, 'Pass cost increases through in every new contract and hold discounts in the channel, so volume growth turns into margin.', ['SP1', 'E3', 'E4']],
-      ['Services', '02', 'Monetise the installed base', `serviced ${G('~16% → 30%')} · S&amp;S ${G('19% → ~25%')} by 2030`, 'Map and service the systems already installed, through certified partners: recurring revenue that rivals find hard to take.', ['SP2', 'E1', 'E4']],
-      ['People', '03', 'Build delivery skills', `employees upskilled each year ${G('31% → 100%')} by 2030`, 'Train the technicians and partners who install and service the systems: the gap no priority owned before the review.', ['E5', 'E4']]]
-      .forEach(([h, k, verb, m, d, cs], i) => { const x = 96 + i * 584, t = 400 + i * 400;
+    [['Pricing', '01', 'Protect pricing', `net price ${G('−€179m → ≥ 0')} by 2028`, 'Pass cost increases through in every new contract and hold discounts in the channel, so volume growth turns into margin.', ['SP1', 'E3', 'E4'], 'neg'],
+      ['Services', '02', 'Monetise the installed base', `serviced ${G('~16% → 30%')} · S&amp;S ${G('19% → ~25%')} by 2030`, 'Map and service the systems already installed, through certified partners: recurring revenue that rivals find hard to take.', ['SP2', 'E1', 'E4'], [16, 30]],
+      ['People', '03', 'Build delivery skills', `employees upskilled each year ${G('31% → 100%')} by 2030`, 'Train the technicians and partners who install and service the systems: the gap no priority owned before the review.', ['E5', 'E4'], [31, 100]]]
+      .forEach(([h, k, verb, m, d, cs, tr], i) => { const x = 96 + i * 584, t = 400 + i * 400, x0 = x + 28, TW = 504, ty = 738;
         el('box a', `left:${x}px;top:456px;width:560px;height:548px`, `<div class="bh">${h}<span>${k}</span></div>`, p, t);
         el('t a', `left:${x + 28}px;top:548px;width:504px;white-space:normal;font:600 54px/1.04 var(--f);letter-spacing:-.04em;color:${i === 1 ? 'var(--se)' : 'var(--white)'}`, verb, p, t + 200);
-        el('t a', `left:${x + 28}px;top:700px;width:504px;white-space:normal;font:400 19px/1.3 var(--f);color:var(--mid)`, m, p, t + 300);
-        el('hr fd', `left:${x + 28}px;width:504px;top:756px`, '', p, t + 350);
-        el('t a', `left:${x + 28}px;top:780px;width:504px;white-space:normal;font:400 22px/1.42 var(--f);color:var(--white)`, d, p, t + 400);
+        el('t a', `left:${x + 28}px;top:690px;width:504px;white-space:normal;font:400 19px/1.3 var(--f);color:var(--mid)`, m, p, t + 300);
+        const bar = (l, w, bg, tt, c = 'gx') => el(c, `position:absolute;left:${l}px;top:${ty}px;width:${w}px;height:6px;border-radius:3px;background:${bg}`, '', p, tt);
+        const lab = (css, s, tt) => el('t fd', `${css};top:${ty + 18}px;font:400 14px/1 var(--f);color:var(--dim)`, s, p, tt);
+        bar(x0, TW, 'rgba(255,255,255,.07)', t + 350, 'fd');
+        if (tr === 'neg') { const z = x0 + 380;   // net price: today below zero, the target is zero
+          bar(z - 300, 300, 'rgba(201,138,75,.8)', t + 500, 'gx neg');
+          el('fd', `position:absolute;left:${z - 1}px;top:${ty - 7}px;width:2px;height:20px;background:var(--se)`, '', p, t + 1000);
+          lab(`left:${z - 300}px`, 'today', t + 1000); lab(`left:${z + 10}px`, 'target', t + 1000); }
+        else { const X = v => x0 + v * TW / 100;   // share of a 0–100% scale: today in grey, the distance to cover in green
+          bar(x0, X(tr[0]) - x0, 'rgba(255,255,255,.45)', t + 500); bar(X(tr[0]), X(tr[1]) - X(tr[0]), 'var(--se)', t + 800);
+          lab(`left:${x0}px`, 'today', t + 1000); lab(`left:${X(tr[1])}px;transform:translateX(-100%)`, 'target', t + 1000); }
+        el('hr fd', `left:${x + 28}px;width:504px;top:784px`, '', p, t + 350);
+        el('t a', `left:${x + 28}px;top:804px;width:504px;white-space:normal;font:400 22px/1.42 var(--f);color:var(--white)`, d, p, t + 400);
         el('t fd', `left:${x + 28}px;top:948px;display:flex;gap:6px`, cs.map(c => pc(c, c === 'E5' ? 'g' : 'gs')).join(''), p, t + 500); }); }
 
 
