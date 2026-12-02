@@ -147,7 +147,7 @@
       const pk = el('a', `position:absolute;left:${CX0}px;top:${TOP}px;width:${CX1 - CX0}px;height:${BOT - TOP}px;border-radius:16px;background:linear-gradient(160deg,#1A241F,#0C1210 55%);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)`, '', p, 1600);
       tx(pk, 'left:16px;top:11px', '<img src="media/se-emblem.png" alt="" style="width:20px;height:20px;display:block">', 1650, 'fd');
       tx(pk, 'left:44px;top:14px;font:600 14px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--white)', 'Four capabilities', 1650, 'fd');
-      tx(pk, 'right:16px;top:15px;font:400 14px/1 var(--f);color:var(--dim)', 'point at one', 1700, 'fd');
+      tx(pk, 'right:16px;top:15px;font:400 14px/1 var(--f);color:var(--dim)', 'operating-model levers', 1700, 'fd');
       el('fd', `position:absolute;left:${CX0 + 10}px;top:${RY(0) - 8}px;width:${CX1 - CX0 - 20}px;height:${4 * 58 + 6}px;border-radius:10px;border:1px solid rgba(61,205,88,.3);background:repeating-linear-gradient(90deg,rgba(61,205,88,.05) 0 1px,transparent 1px 13px),rgba(6,10,8,.6)`, '', p, 1700);
       CAP.forEach(([n, ls], j) => { const t = 1800 + j * 130, lv = [...ls].map(x => 'l' + x).join(' ');
         const r = lk(el('a', `position:absolute;left:${CX0 + 18}px;top:${RY(j)}px;width:${CX1 - CX0 - 36}px;height:${RH}px;border-radius:8px;background:rgba(11,17,14,.92);border:1px solid rgba(61,205,88,.28)`, '', p, t), `c${j} ${lv}`, `c${j}`);
@@ -318,28 +318,30 @@
         tx(p, `left:${[150, 700, 1290][i]}px;top:396px;font:400 17px/1 var(--f);color:var(--grey)`, `<b style="font-weight:600;color:${col}">Horizon ${i + 1}</b> · ${HZ[i]}`, t, 'fd'); });
     const B = v => `<b style="color:var(--se);font-weight:600">${v}</b>`, kr = (d, i) => { const [k, f, to, by] = d.krs[i]; return `${k} ${B(f === '–' ? to : f + ' → ' + to)} <span style="color:var(--dim)">by ${by}</span>`; };
     const [s1, s2, s3] = P7.filter(d => d.k === 'SP');
-    const HEAD = [`Adj. EBITA margin ${B(s1.krs[1][1] + ' → ' + s1.krs[1][2])} · net price ${B(s1.krs[2][1] + ' → ' + s1.krs[2][2])}`,
-      `Software &amp; services ${B(s2.krs[0][1] + ' → ' + s2.krs[0][2])} of revenue by ${s2.krs[0][3]}`,
-      `Energy access ${B(s3.krs[1][1] + ' → ' + s3.krs[1][2])} people · ${B(s3.krs[0][2])} pilots by ${s3.krs[0][3]}`];
-    [s1, s2, s3].forEach((d, i) => { const t = 1700 + i * 200, c = kc(p, COLX[i], 566, COLW, 146, t); kh(c, d.c, 'strategic priority');
+    const by = d => ` <span style="color:var(--dim)">by ${d}</span>`;
+    const HEAD = [`Adj. EBITA margin ${B(s1.krs[1][1] + ' → ' + s1.krs[1][2])}${by(s1.krs[1][3])} · net price ${B(s1.krs[2][1] + ' → ' + s1.krs[2][2])}${by(s1.krs[2][3])}`,
+      `Software &amp; services ${B(s2.krs[0][1] + ' → ' + s2.krs[0][2])} of revenue${by(s2.krs[0][3])}`,
+      `${B(s3.krs[0][2])} pilots${by(s3.krs[0][3])} · company: energy access ${B(s3.krs[1][1] + ' → ' + s3.krs[1][2])}${by(s3.krs[1][3])}`];
+    [s1, s2, s3].forEach((d, i) => { const t = 1700 + i * 200, c = kc(p, COLX[i], 566, COLW, 136, t); kh(c, d.c, 'strategic priority');
       tx(c, 'left:24px;top:50px;width:512px;white-space:normal;font:500 21px/1.2 var(--f)', d.name, t + 50);
-      tx(c, 'left:24px;top:112px;font:400 16px/1.2 var(--f);color:var(--mid)', HEAD[i], t + 150, 'fd'); });
-    const E = Object.fromEntries(P7.filter(d => d.k === 'E').map(d => [d.c, d]));
+      tx(c, 'left:24px;top:107px;font:400 15px/1.2 var(--f);color:var(--mid)', HEAD[i], t + 150, 'fd'); });
+    const E = Object.fromEntries(PRI.filter(d => d.k === 'E').map(d => [d.c, d]));
     const CELL = { E1: { 1: kr(E.E1, 1), 2: kr(E.E1, 0) }, E2: { 1: kr(E.E2, 2), 2: kr(E.E2, 0), 3: kr(E.E2, 1) },
-      E3: { 1: kr(E.E3, 0), 2: `Refurbishment lines for circular offers ${B(MEAS[13][2] + ' → ' + MEAS[13][3])}` },
-      E4: { 1: kr(E.E4, 1), 2: kr(E.E4, 0), 3: `Local partners run the SP3 pilots ${B(s3.krs[0][2])} <span style="color:var(--dim)">by ${s3.krs[0][3]}</span>` } };
+      E3: { 1: kr(E.E3, 0), 2: `Refurbishment lines for offers with circular design ${B(s2.krs[1][1] + ' → ' + s2.krs[1][2])}${by(s2.krs[1][3])}` },
+      E4: { 1: kr(E.E4, 1), 2: kr(E.E4, 0), 3: `Local partners run the SP3 pilots ${B(s3.krs[0][2])} <span style="color:var(--dim)">by ${s3.krs[0][3]}</span>` },
+      E5: { 1: kr(E.E5, 0), 2: kr(E.E5, 2), 3: kr(E.E5, 1) } };
     console.assert(Object.values(E).every(d => Object.keys(d.hz).sort().join() === Object.keys(CELL[d.c]).sort().join()), 'horizon map: one numbered cell per horizon of each enabling priority');
-    Object.values(E).forEach((d, j) => { const t = 2400 + j * 250, y = 730 + j * 68, c = kc(p, 96, y, 1728, 62, t);
-      tx(c, 'left:20px;top:10px;font:500 18px/1 var(--f)', `<span style="color:var(--se);margin-right:10px">${d.c}</span>${d.name}`, t);
-      tx(c, 'right:20px;top:11px;font:400 15px/1 var(--f);color:var(--grey)', d.cap, t + 100, 'fd');
-      Object.keys(d.hz).forEach(h => tx(c, `left:${COLX[h - 1] - 96 + 20}px;top:37px;font:400 15px/1 var(--f);color:${d.hz[h] === 'm' ? 'var(--white)' : 'var(--grey)'}`, `<span style="color:var(--se);margin-right:8px">${d.hz[h] === 'm' ? '●' : '○'}</span>${CELL[d.c][h]}`, t + 150 + h * 80, 'fd')); }); };
+    Object.values(E).forEach((d, j) => { const t = 2400 + j * 220, y = 714 + j * 58, c = kc(p, 96, y, 1728, 54, t);
+      tx(c, 'left:20px;top:8px;font:500 18px/1 var(--f)', `<span style="color:var(--se);margin-right:10px">${d.c}</span>${d.name}${d.added ? '<span class="nw">added</span>' : ''}`, t);
+      tx(c, 'right:20px;top:9px;font:400 15px/1 var(--f);color:var(--grey)', d.cap, t + 100, 'fd');
+      Object.keys(d.hz).forEach(h => tx(c, `left:${COLX[h - 1] - 96 + 20}px;top:32px;font:400 15px/1 var(--f);color:${d.hz[h] === 'm' ? 'var(--white)' : 'var(--grey)'}`, `<span style="color:var(--se);margin-right:8px">${d.hz[h] === 'm' ? '●' : '○'}</span>${CELL[d.c][h]}`, t + 150 + h * 80, 'fd')); }); };
     buildSW(pans[7]); buildMap(pans[8]); }
 
   /* ---------------- slide 10: three decisions for now ---------------- */
   { const p = pans[9];
     [['Pricing', '01', 'Protect pricing', `net price ${G('−€179m → ≥ 0')} by 2028`, 'Pass cost increases through in every new contract and hold discounts in the channel, so volume growth turns into margin.', ['SP1', 'E3', 'E4'], 'neg'],
       ['Services', '02', 'Monetise the installed base', `serviced ${G('~16% → 30%')} · S&amp;S ${G('19% → ~25%')} by 2030`, 'Map and service the systems already installed, through certified partners: recurring revenue that rivals find hard to take.', ['SP2', 'E1', 'E4'], [16, 30]],
-      ['People', '03', 'Build delivery skills', `employees upskilled each year ${G('31% → 100%')} by 2030`, 'Train the technicians and partners who install and service the systems: the gap no priority owned before the review.', ['E5', 'E4'], [31, 100]]]
+      ['People', '03', 'Build delivery skills', `employees upskilled each year ${G('31% → 100%')} by 2030`, 'Train the technicians and partners who install and service the systems: E5 answers the labour shortage (T6) that no other priority covers.', ['E5', 'E4'], [31, 100]]]
       .forEach(([h, k, verb, m, d, cs, tr], i) => { const x = 96 + i * 584, t = 400 + i * 400, x0 = x + 28, TW = 504, ty = 738;
         el('box a', `left:${x}px;top:456px;width:560px;height:548px`, `<div class="bh">${h}<span>${k}</span></div>`, p, t);
         el('t a', `left:${x + 28}px;top:548px;width:504px;white-space:normal;font:600 54px/1.04 var(--f);letter-spacing:-.04em;color:${i === 1 ? 'var(--se)' : 'var(--white)'}`, verb, p, t + 200);
