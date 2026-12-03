@@ -330,10 +330,9 @@
       E3: { 1: kr(E.E3, 0), 2: `Refurbishment lines for offers with circular design ${B(s2.krs[1][1] + ' → ' + s2.krs[1][2])}${by(s2.krs[1][3])}` },
       E4: { 1: kr(E.E4, 1), 2: kr(E.E4, 0), 3: `Local partners run the SP3 pilots ${B(s3.krs[0][2])} <span style="color:var(--dim)">by ${s3.krs[0][3]}</span>` },
       E5: { 1: kr(E.E5, 0), 2: kr(E.E5, 2), 3: kr(E.E5, 1) } };
-    /* 2026-12-03 ("less is more"): each enabling priority shows only its name and where it sits; the key results (CELL) stay in the 31-slide deck */
+    /* 2026-12-03 ("less is more"): each enabling priority shows only its name (horizon dots removed); the key results (CELL) stay in the 31-slide deck */
     Object.values(E).forEach((d, j) => { const t = 2400 + j * 220, y = 714 + j * 58, c = kc(p, 96, y, 1728, 54, t);
-      tx(c, 'left:20px;top:16px;font:500 22px/1 var(--f)', `<span style="color:var(--se);margin-right:12px">${d.c}</span>${d.name}`, t);
-      Object.keys(d.hz).forEach(h => tx(c, `left:${COLX[h - 1] - 96 + COLW - 44}px;top:13px;font:400 26px/1 var(--f);color:var(--se)`, d.hz[h] === 'm' ? '●' : '○', t + 150 + h * 80, 'fd')); }); };
+      tx(c, 'left:20px;top:16px;font:500 22px/1 var(--f)', `<span style="color:var(--se);margin-right:12px">${d.c}</span>${d.name}`, t); }); };
     buildSW(pans[7]); buildMap(pans[8]); }
 
   /* ---------------- slide 10: three decisions for now ---------------- */
