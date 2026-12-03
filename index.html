@@ -407,8 +407,8 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
     <section class="pan" id="p7">
       <div class="meta">Schneider Electric<span>From analysis to priorities</span></div><img class="lg" src="media/logo-white.svg" alt="">
       <h1 class="s">Which findings does<br>each priority <i>answer</i>?</h1>
-      <p class="lead a" data-t="200">Twelve findings from part 1 and five added from our own slides; <b>each feeds a strategic priority, except the labour shortage, which E5 answers (slide 9).</b></p>
-      <div class="src a" data-t="2400"><span>Source: slides 2–7; Schneider Electric FY2025 results and 2025 URD; IEA (power demand); ABB Q4 2025; group assessment. “Added”: not in the first pass of part 1; T3 made concrete.</span><span>8</span></div>
+      <p class="lead a" data-t="200">Ten findings from part 1 and five added from our own slides; <b>each feeds a strategic priority, except the labour shortage, which E5 answers (slide 9).</b></p>
+      <div class="src a" data-t="2400"><span>Source: slides 2–7; Schneider Electric FY2025 results and 2025 URD; IEA (power demand); ABB Q4 2025; group assessment. “Added”: not in the first pass of part 1.</span><span>8</span></div>
     </section>
 
     <!-- 9 · priorities on three horizons -->
@@ -671,11 +671,11 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
   /* ---------------- slides 8–9: taken as they are from the 31-slide deck (slides 19 and 20): findings → priorities, priorities on three horizons ---------------- */
   { const SWOT = {
     O: [['O1', 'AI data-centre investment', '30% of orders', 0, 12], ['O2', 'Smarter grids, AI energy tools', '+3.6% power demand a year', 0, 10], ['O3', 'Durable and circular products', 'Ecodesign and climate-resilience demand', 0, 10]],
-    T: [['T1', 'Raw materials and tariffs', '−€255m on 2025 profit', 0, 17], ['T2', 'Rivals selling complete systems', 'Siemens in all 7 arenas', 0, 3], ['T3', '800V DC in AI factories', 'a new architecture to design for', 2, 9],
+    T: [['T1', 'Raw materials and tariffs', '−€255m on 2025 profit', 0, 17], ['T2', 'Rivals selling complete systems', 'Siemens in all 7 arenas', 0, 3],
       ['T4', 'Data-centre boom slows', '−6% NA capacity under construction', 1, 12], ['T5', 'Low-cost Chinese automation', 'US imports ×4 since 2023', 1, 12], ['T6', 'Skilled-labour shortage', '2.4 retire per new worker', 1, 10]],
     S: [['S1', 'Integrated portfolio', '7 of 7 arenas', 0, 3], ['S2', 'Partner network', '~1M partners', 0, 13], ['S3', 'Energy management software', 'ahead of Siemens on 4 of 7 criteria', 0, 15],
       ['S4', 'Installed base, connected', '62% of revenue, +15%', 1, 15], ['S5', 'Supply-chain execution', 'Gartner #1, 2023–2026', 1, 13]],
-    W: [['W1', 'Prices lag costs', 'net price −€179m', 0, 17], ['W2', 'Installed base rarely serviced', '~16% serviced', 0, 13], ['W3', 'Data-centre mix dilutes margin', '18.7% vs ABB 19.0%', 0, 17]] };
+    W: [['W1', 'Prices lag costs', 'net price −€179m', 0, 17], ['W2', 'Installed base rarely serviced', '~16% serviced', 0, 13]] };
   const SWALL = Object.values(SWOT).flat(), SWF = c => SWALL.find(s => s[0] === c);
   const MEAS = [['Financials', 'Organic growth', '+8.9%', '+7–10% a year'], ['Financials', 'Adj. EBITA margin', '18.7%', '≈21.2%'], ['Financials', 'ROCE', '15.1%', '15–20%'], ['Financials', 'Software &amp; services share', '19%', '~25%'],
     ['Customer', 'Installed base serviced', '~16%', '30%'], ['Customer', 'Energy saved or electrified', '129 TWh', '1,500 TWh'], ['Customer', 'Software with carbon insights', '29%', '100%'],
@@ -686,7 +686,7 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
   const PRI = [
     { c: 'SP1', k: 'SP', hz: { 1: 'm' }, s: 'Integrated solutions, margins', nav: 'SP1 · Core growth', h: '<i>SP1</i> Grow integrated<br>solutions, protect<br>margins', name: 'Grow integrated solutions while protecting margins',
       desc: 'Sell more complete systems to data centres, and the same systems to utilities, <b>while prices finally cover costs.</b>',
-      link: ['O1', 'T1', 'T2', 'T4', 'T5', 'S1', 'S2', 'S4', 'S5', 'W1', 'W3'], why: 'In 2025 tariffs and raw materials beat price rises: profit came from volume, and data-centre systems dilute the margin.',
+      link: ['O1', 'T1', 'T2', 'T4', 'T5', 'S1', 'S2', 'S4', 'S5', 'W1'], why: 'In 2025 tariffs and raw materials beat price rises: profit came from volume, and data-centre systems dilute the margin.',
       obj: 'Profitable growth in the core business by 2030', krs: [['Organic revenue growth', '+8.9%', '+7–10% a year', '2030', 'C'], ['Adjusted EBITA margin', '18.7%', '≈21.2%', '2030', 'C'], ['Net price effect on profit', '−€179m', '≥ 0', '2028', 'G']],
       own: 'Head of Energy Management with the regional sales presidents; the CFO owns pricing.', res: 'Integrated portfolio, ~1M partners, regional factories; price analytics from E2, pass-through clauses from E3.',
       init: ['Integrated offers for AI data centres, designs aligned with NVIDIA', 'The same offer for utilities: the US is 15% short of transformers', 'Regional price and discount monitoring', 'Cost pass-through clauses in new contracts'],
@@ -704,7 +704,7 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
       src: 'Schneider Electric FY2025 results (software 8% + field services 11% = 19%); Capital Markets Day (Dec 2025, ~25% by 2030); 2025 URD.' },
     { c: 'SP3', k: 'SP', hz: { 3: 'm' }, s: 'Smart energy for communities', nav: 'SP3 · Energy access', h: '<i>SP3</i> Smart energy for<br>communities with<br>weak grids', name: 'Develop smart-energy services for underserved communities',
       desc: 'Test microgrids and smart energy services with local partners, <b>where electricity is missing or unreliable.</b>',
-      link: ['O2', 'O3', 'T3', 'S1', 'S2', 'S3'], why: 'Grids must get smarter and more resilient, and 33M people are still missing from the target of 100M with access to energy.',
+      link: ['O2', 'O3', 'S1', 'S2', 'S3'], why: 'Grids must get smarter and more resilient, and 33M people are still missing from the target of 100M with access to energy.',
       obj: 'A smart-energy model that can scale, validated by 2030', krs: [['Pilot communities live', '0', '2', '2028', 'G'], ['People with access to energy (company target)', '67M', '100M', '2030', 'C'], ['Pilots that cover their operating costs', '–', '≥ 1', '2030', 'G']],
       own: 'Innovation and sustainability teams, with regional leaders and local partners.', res: 'EcoStruxure microgrid technology, engineering teams, local partners; a pilot budget to size in 2027.',
       init: ['Select two pilot communities and their partners', 'Deploy microgrids and smart meters', 'Track reliability, cost and access', 'Decide in 2030: scale, change or stop'],
@@ -722,7 +722,7 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
       src: 'Schneider Electric FY2025 results; value chain, slide 13; group proposal for the targets.' },
     { c: 'E2', k: 'E', hz: { 1: 'm', 2: 'm', 3: 'm' }, cap: 'Connected systems · S P T', s: 'Connected software &amp; data', nav: 'E2 · Software & data', h: '<i>E2</i> One connected<br>software and data<br>platform', name: 'One connected software and data platform',
       desc: 'EcoStruxure, ETAP, AVEVA, AiDASH and Cognite on one data layer: <b>one view of every customer and asset.</b>',
-      link: ['S1', 'S3', 'T3', 'W1'], why: 'Customers stay because their systems are connected: the fight with Siemens is about integration, not single products.',
+      link: ['S1', 'S3', 'W1'], why: 'Customers stay because their systems are connected: the fight with Siemens is about integration, not single products.',
       obj: 'One platform under every offer by 2028', krs: [['AiDASH and Cognite on the shared data layer', '0 of 2', '2 of 2', '2028', 'G'], ['Software with carbon insights', '29%', '100%', '2030', 'C'], ['Regions with price and margin analytics', '0 of 4', '4 of 4', '2027', 'G']],
       own: 'A Chief Digital Officer, with the heads of both businesses.', res: '350+ AI engineers; AiDASH ($350m, done Jul 2026); Cognite ($3.1bn, pending); the software teams.',
       init: ['A common data model for assets and customers', 'Integrate AiDASH and Cognite', 'The AI model for energy operators (CMD 2025)', 'Price and margin analytics on the same data'],
@@ -763,7 +763,7 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
     E4: [3, 2, 2, 2, 3, 2, 1, 2, 4, 1, 2, 2, 2, 1], E5: [1, 1, 0, 1, 2, 1, 0, 0, 3, 4, 4, 1, 1, 0] };
   const P7 = PRI.filter(d => !d.added), colMax = rows => MEAS.map((_, c) => Math.max(...rows.map(d => HB[d.c][c])));
   const GAPS = colMax(P7).map((v, c) => v < 3 ? c : -1).filter(c => c >= 0);
-  console.assert(SWALL.length === 17 && SWALL.every(s => PRI.some(d => d.link.includes(s[0]))), 'every finding feeds a priority');
+  console.assert(SWALL.length === 15 && SWALL.every(s => PRI.some(d => d.link.includes(s[0]))), 'every finding feeds a priority');
   console.assert(SWALL.filter(s => !PRI.some(d => d.k === 'SP' && d.link.includes(s[0]))).map(s => s[0]).join() === 'T6', 'only T6 is left to the review (E5)');
   console.assert(P7.filter(d => d.c !== 'SP3').every(d => Math.max(...HB[d.c]) >= 3), 'no H1/H2 priority to remove: each has at least a ¾ ball (SP3, an H3 option, is judged at its stage gate)');
   console.assert(GAPS.join() === '9,10,12' && colMax(PRI).map((v, c) => v < 3 ? c : -1).filter(c => c >= 0).join() === '12', 'gaps: learning & growth (closed by E5) and energy access (left to the company programme)', GAPS);
@@ -811,11 +811,10 @@ svg [data-g]{transition:stroke-dashoffset 1.5s var(--ease),opacity .25s ease,str
       E3: { 1: kr(E.E3, 0), 2: `Refurbishment lines for offers with circular design ${B(s2.krs[1][1] + ' → ' + s2.krs[1][2])}${by(s2.krs[1][3])}` },
       E4: { 1: kr(E.E4, 1), 2: kr(E.E4, 0), 3: `Local partners run the SP3 pilots ${B(s3.krs[0][2])} <span style="color:var(--dim)">by ${s3.krs[0][3]}</span>` },
       E5: { 1: kr(E.E5, 0), 2: kr(E.E5, 2), 3: kr(E.E5, 1) } };
-    console.assert(Object.values(E).every(d => Object.keys(d.hz).sort().join() === Object.keys(CELL[d.c]).sort().join()), 'horizon map: one numbered cell per horizon of each enabling priority');
+    /* 2026-12-03 ("less is more"): each enabling priority shows only its name and where it sits; the key results (CELL) stay in the 31-slide deck */
     Object.values(E).forEach((d, j) => { const t = 2400 + j * 220, y = 714 + j * 58, c = kc(p, 96, y, 1728, 54, t);
-      tx(c, 'left:20px;top:8px;font:500 18px/1 var(--f)', `<span style="color:var(--se);margin-right:10px">${d.c}</span>${d.name}${d.added ? '<span class="nw">added</span>' : ''}`, t);
-      tx(c, 'right:20px;top:9px;font:400 15px/1 var(--f);color:var(--grey)', d.cap, t + 100, 'fd');
-      Object.keys(d.hz).forEach(h => tx(c, `left:${COLX[h - 1] - 96 + 20}px;top:32px;font:400 15px/1 var(--f);color:${d.hz[h] === 'm' ? 'var(--white)' : 'var(--grey)'}`, `<span style="color:var(--se);margin-right:8px">${d.hz[h] === 'm' ? '●' : '○'}</span>${CELL[d.c][h]}`, t + 150 + h * 80, 'fd')); }); };
+      tx(c, 'left:20px;top:16px;font:500 22px/1 var(--f)', `<span style="color:var(--se);margin-right:12px">${d.c}</span>${d.name}`, t);
+      Object.keys(d.hz).forEach(h => tx(c, `left:${COLX[h - 1] - 96 + COLW - 44}px;top:13px;font:400 26px/1 var(--f);color:var(--se)`, d.hz[h] === 'm' ? '●' : '○', t + 150 + h * 80, 'fd')); }); };
     buildSW(pans[7]); buildMap(pans[8]); }
 
   /* ---------------- slide 10: three decisions for now ---------------- */
