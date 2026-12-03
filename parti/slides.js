@@ -185,7 +185,7 @@
       tx(cr, `left:${SX(s) - 8}px;top:${y - 8}px;width:16px;height:16px;border-radius:50%;background:${col}`, '', t + 300, 'fd');
       tx(cr, `left:${SX(10) + 24}px;top:${y - 10}px;font:500 18px/1 var(--f);color:${col}`, `${r} · ${s}`, t + 400, 'fd'); });
     tx(cr, 'left:24px;top:230px;width:804px;font:400 15px/1.45 var(--f);color:var(--mid)',
-      `<span style="color:var(--se);font-weight:600">Strengths</span> ~1M partners sell, install, support · #1 Gartner supply chain, Siemens #15<br><span style="color:var(--copper);font-weight:600">Gaps</span> −€179m net price, tariffs beat price rises · ~16% serviced, ROCE 15.1% vs ABB 25.3%`, 2900, 'fd'); }
+      `<span style="color:var(--se);font-weight:600">Strengths</span> ~1M partners sell, install, support · #1 Gartner supply chain, Siemens #15<br><span style="color:var(--copper);font-weight:600">Gaps</span> −€179m net price, tariffs beat price rises · ~16% of the installed base serviced`, 2900, 'fd'); }
 
   /* ---------------- slides 8–9: taken as they are from the 31-slide deck (slides 19 and 20): findings → priorities, priorities on three horizons ---------------- */
   { const SWOT = {
